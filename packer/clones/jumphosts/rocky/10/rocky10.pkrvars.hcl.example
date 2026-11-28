@@ -1,0 +1,52 @@
+proxmox_clone_api_url   = "https://proxmox-nucbox.management:8006/api2/json"
+proxmox_clone_api_user  = "changeme"
+proxmox_clone_api_token = "changeme"
+
+proxmox_clone_node = "proxmox-aorus"
+
+proxmox_clone_vm_name      = "jumphost-template"
+proxmox_clone_vm_template  = "rocky-10-base"
+proxmox_clone_vm_cores     = 8
+proxmox_clone_vm_memory    = 16384
+proxmox_clone_disk_size    = "40G"
+proxmox_clone_disk_type    = "virtio"
+proxmox_clone_storage_pool = "ugreen-nas"
+proxmox_clone_full         = false
+
+proxmox_clone_ssh_username         = "packer"
+proxmox_clone_ssh_password         = "changeme"
+proxmox_clone_ssh_private_key_file = "~/.ssh/homelab_ed25519"
+proxmox_ansible_extra_vars = "jumphosts/rocky/10/vars.yml"
+
+proxmox_clone_template_description = "jumphost-template"
+
+
+proxmox_clone_ansible_roles_path = "../../ansible/roles"
+
+proxmox_ansible_playbook_path = "../../ansible/site.yml"
+
+
+
+proxmox_clone_vm_id = 8002
+proxmox_cleanup_commands = [
+  "sudo sed -i 's|/bin/bash|/bin/zsh|g' /etc/passwd",
+  "sudo sed -i 's|^SHELL=.*|SHELL=/bin/zsh|' /etc/default/useradd",
+  "sudo cloud-init clean --logs --seed",
+  "sudo rm -rf /var/lib/cloud/instances/*",
+  "sudo rm -rf /var/lib/cloud/instance",
+  "sudo rm -f /etc/NetworkManager/system-connections/*.nmconnection",
+  "sudo truncate -s 0 /etc/machine-id",
+  "sudo rm -f /etc/ssh/ssh_host_*",
+  "sudo dnf clean all",
+  "sudo rm -rf /var/cache/dnf",
+  "sudo restorecon -R -v /",
+  "sudo sync",
+  "history -c && rm -f ~/.bash_history"
+]
+
+proxmox_ansible_env_vars = [
+  "ANSIBLE_ROLES_PATH=/path/to/repo/ansible/roles",
+  "ANSIBLE_CONFIG=/path/to/repo/ansible/ansible.cfg",
+  "ANSIBLE_HOST_KEY_CHECKING=False",
+  "ANSIBLE_SSH_TRANSFER_METHOD=piped"
+]

@@ -1,0 +1,40 @@
+- name: Download OpenTelemetry Collector
+  ansible.builtin.get_url:
+    url: "{{ otel_package_url }}"
+    dest: /tmp/otel.deb
+    mode: 0655
+
+- name: install OpenTelemetry Collector
+  ansible.builtin.package:
+    deb: /tmp/otel.deb
+    state: present
+
+- name: remove deb file
+  ansible.builtin.file:
+    path: /tmp/otel.deb
+    state: absent
+
+- name: Create OTel configuration directory
+  file:
+    path: /etc/otelcol
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+
+- name: Copy otel config
+  ansible.builtin.template:
+    src: otel_config.yaml.j2
+    dest: /etc/otelcol/otelcol.yaml
+    owner: root
+    group: root
+    mode: 0644
+  notify: restart otelcol
+
+- name: Start otel collector
+  systemd:
+    name: otelcol
+    state: started
+    enabled: yes
+
+

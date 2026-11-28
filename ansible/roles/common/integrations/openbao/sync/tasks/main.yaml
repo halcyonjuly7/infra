@@ -1,0 +1,47 @@
+- name: Ensure CA trust anchors directory exists
+  file:
+    path: "{{ bao_ca_dest_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Ensure /usr/local/bin exists
+  file:
+    path: /usr/local/bin
+    state: directory
+    mode: '0755'
+
+- name: Deploy Bao CA sync script
+  template:
+    src: bao-ca-sync.sh.j2
+    dest: /usr/local/bin/bao-ca-sync.sh
+    owner: root
+    group: root
+    mode: '0755'
+  notify: run bao-ca-sync
+
+- name: Deploy bao-ca-sync systemd service unit
+  copy:
+    src: bao-ca-sync.service
+    dest: /etc/systemd/system/bao-ca-sync.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: Deploy bao-ca-sync systemd timer unit
+  template:
+    src: bao-ca-sync.timer.j2
+    dest: /etc/systemd/system/bao-ca-sync.timer
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: Flush handlers so systemd sees new units before enabling
+  meta: flush_handlers
+
+- name: Enable and start bao-ca-sync timer
+  systemd:
+    name: bao-ca-sync.timer
+    enabled: true
+    state: started

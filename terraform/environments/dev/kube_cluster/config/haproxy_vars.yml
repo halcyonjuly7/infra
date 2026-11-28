@@ -1,0 +1,13 @@
+target_roles:
+  - common/rocky/users
+  - proxy/haproxy/configure
+
+kube_api_port: 6443
+
+
+users:
+  - name: ops
+    ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE9htbStXr7y314ffNO1CIl6QVpnkgayhuDEujNMvgD0 jumphost"
+    groups: [ "ops" ]
+    sudo: true
+

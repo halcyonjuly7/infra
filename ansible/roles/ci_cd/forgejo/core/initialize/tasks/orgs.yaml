@@ -1,0 +1,43 @@
+
+
+
+
+
+- name: Create Forgejo Organization
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/orgs"
+    method: POST
+    status_code: [ 201, 204, 422 ]
+    body_format: json
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+      accept: "application/json"
+    body:
+      username: "{{ forgejo_org.name }}"
+      full_name: "{{ forgejo_org.full_name  }}"
+      description: "{{ forgejo_org.description }}"
+      visibility: "{{ forgejo_org.visibility }}"
+      repo_admin_change_team_access: true
+
+- name: Push Age Private Key to Forgejo Organization Secrets
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/orgs/{{ forgejo_org.name }}/actions/secrets/SOPS_AGE_KEY"
+    method: PUT
+    status_code: [ 201, 204, 422 ]
+    body_format: json
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+    body:
+      value: "{{ lookup('file',  age_key_path)}}"
+  delegate_to: localhost
+  become: false
+
+
+- name: Create forgejo teams
+  ansible.builtin.include_tasks: teams.yaml
+  loop: "{{ forgejo_org.teams }}"
+  loop_control:
+    loop_var: forgejo_team
+
+
+

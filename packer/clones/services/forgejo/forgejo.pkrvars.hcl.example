@@ -1,0 +1,45 @@
+proxmox_clone_api_url   = "https://proxmox-nucbox.management:8006/api2/json"
+proxmox_clone_api_user  = "changeme"
+proxmox_clone_api_token = "changeme"
+
+proxmox_clone_node = "proxmox-nucbox"
+
+proxmox_clone_vm_name      = "forgejo-template"
+proxmox_clone_vm_template  = "rocky-10-base"
+proxmox_clone_vm_cores     = 2
+proxmox_clone_vm_memory    = 4098
+proxmox_clone_disk_size    = "40G"
+proxmox_clone_disk_type    = "virtio"
+proxmox_clone_storage_pool = "ugreen-nas"
+proxmox_clone_full         = false
+
+proxmox_clone_ssh_username = "packer"
+proxmox_clone_ssh_password = "changeme"
+
+
+proxmox_clone_template_description = "forgejo-template"
+proxmox_clone_ansible_roles_path   = "/path/to/repo/ansible/roles"
+
+proxmox_ansible_playbook_path = "../../ansible/site.yml"
+
+proxmox_ansible_extra_vars = "/path/to/repo/packer/clones/services/forgejo/vars.yml"
+
+proxmox_clone_vm_id = 8003
+proxmox_cleanup_commands = [
+  "sudo rm -f /etc/NetworkManager/system-connections/*.nmconnection",
+  "sudo truncate -s 0 /etc/machine-id",
+  "sudo rm -f /etc/ssh/ssh_host_*",
+  "sudo dnf clean all",
+  "sudo rm -rf /var/cache/dnf",
+  "history -c && rm -f ~/.bash_history",
+  "sudo cloud-init clean --logs --seed",
+  "sudo touch /.autorelabel", # add this
+  "sudo sync"
+]
+
+proxmox_ansible_env_vars = [
+  "ANSIBLE_ROLES_PATH=/path/to/repo/ansible/roles",
+  "ANSIBLE_CONFIG=/path/to/repo/ansible/ansible.cfg",
+  "ANSIBLE_HOST_KEY_CHECKING=False",
+  "ANSIBLE_SSH_TRANSFER_METHOD=piped"
+]

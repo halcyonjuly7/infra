@@ -1,0 +1,25 @@
+---
+# The root element for an Ansible YAML inventory must always be 'all'
+all:
+  hosts:
+    # Standalone hosts that don't belong to a specific application group
+    bastion.homelab.local:
+      ansible_host: 192.168.1.10
+      ansible_user: jumpuser
+
+  children:
+    # --- KUBERNETES INFRASTRUCTURE GROUP ---
+    k8s_cluster:
+      children:
+        # Nested Group 1: Control Plane
+        k8s_masters:
+          hosts:
+            k8s-master-01:
+              ansible_host: 10.0.0.10
+        # Nested Group 2: Worker Nodes
+        k8s_workers:
+          hosts:
+            k8s-worker-01:
+              ansible_host: 10.0.0.20
+            k8s-worker-02:
+              ansible_host: 10.0.0.21

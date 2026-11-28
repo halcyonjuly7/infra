@@ -1,0 +1,66 @@
+- name: Wait for Forgejo to be reachable
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}"
+    status_code: [ 200, 302 ]
+    validate_certs: false
+  register: forgejo_health
+  until: forgejo_health.status in [200, 302]
+  retries: 30
+  delay: 10
+
+- name: Wait additional time for Forgejo to fully initialize
+  ansible.builtin.pause:
+    seconds: 15
+
+
+
+- name: Generate Forgejo Admin Token
+  ansible.builtin.uri:
+    method: POST
+    url: "{{ forgejo_host }}/api/v1/users/{{ forgejo_admin_username }}/tokens"
+    body_format: json
+    status_code: [ 201, 400 ]
+    force_basic_auth: true
+    url_username: "{{ forgejo_admin_username }}"
+    url_password: "{{ forgejo_admin_password }}"
+    body:
+      name: admin-token
+      scopes: [ "all" ]
+    headers:
+      Content-Type: application/json
+  register: admin_token
+
+
+- name: Set Token Fact
+  ansible.builtin.set_fact:
+    forgejo_admin_token: "{{ admin_token.json.sha1 }}"
+  when: admin_token.status == 201
+  no_log: true
+
+
+- name: Save Token To Local File
+  ansible.builtin.copy:
+    content: "{{ forgejo_admin_token }}"
+    dest: "/tmp/forgejo_admin_token.txt"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: admin_token.status == 201
+
+- name: Recover Token from Local File (If skipped above)
+  ansible.builtin.set_fact:
+    forgejo_admin_token: "{{ lookup('file', '/tmp/forgejo_admin_token.txt') }}"
+  when: admin_token.status != 201
+
+- name: Create Forgejo orgs
+  include_tasks: orgs.yaml
+  loop: "{{ forgejo_orgs }}"
+  loop_control:
+    loop_var: forgejo_org
+
+
+
+
+
+
+

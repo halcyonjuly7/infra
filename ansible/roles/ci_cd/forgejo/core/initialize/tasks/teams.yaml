@@ -1,0 +1,67 @@
+- name: Create forgejo team
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/orgs/{{ forgejo_org.name }}/teams"
+    method: POST
+    status_code: [ 201, 422 ]
+    body_format: json
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+      accept: "application/json"
+    body:
+      name: "{{ forgejo_team.name }}"
+      description: "{{ forgejo_team.description }}"
+      permission: "{{ forgejo_team.permission }}"
+      units: "{{ forgejo_team.units }}"
+  register: create_team_result
+
+- name: Get team ID from org (if team already existed)
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/orgs/{{ forgejo_org.name }}/teams?limit=50"
+    method: GET
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+      accept: "application/json"
+  register: org_teams
+  when: create_team_result.status == 422
+
+- name: Set team ID fact
+  ansible.builtin.set_fact:
+    forgejo_team_id: >-
+      {{ create_team_result.json.id if create_team_result.status == 201
+         else (org_teams.json | selectattr('name', 'equalto', forgejo_team.name) | first).id }}
+
+- name: Create Forgejo User
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/admin/users"
+    method: POST
+    status_code: [ 201, 422 ]
+    body_format: json
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+    body:
+      login_name: "{{ forgejo_user.username }}"
+      username: "{{ forgejo_user.username }}"
+      email: "{{ forgejo_user.email }}"
+      password: "{{ forgejo_user.password }}"
+
+  loop: "{{ forgejo_team.bots }}"
+  loop_control:
+    loop_var: forgejo_user
+
+
+
+- name: Add bots to team {{ forgejo_team.name }}
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/v1/teams/{{  forgejo_team_id}}/members/{{ bot.username }}"
+    method: PUT
+    status_code: [ 204, 422 ]
+    headers:
+      Authorization: "token {{ forgejo_admin_token }}"
+      accept: "application/json"
+  loop: "{{ forgejo_team.bots }}"
+  loop_control:
+    loop_var: bot
+
+
+
+

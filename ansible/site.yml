@@ -1,0 +1,12 @@
+- name: Provisioning Infrastructure
+  hosts: all
+  become: true
+  vars_files:
+    - secrets_vars.yml
+  tasks:
+    - name: "Install role"
+      ansible.builtin.include_role:
+        name: "{{ role_add }}"
+      loop: "{{ target_roles }}"
+      loop_control:
+        loop_var: role_add

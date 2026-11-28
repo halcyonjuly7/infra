@@ -1,0 +1,48 @@
+forgejo_core_ansible_playbook_path = "/path/to/repo/ansible/site.yml"
+forgejo_core_ansible_roles_path    = "/path/to/repo/ansible/roles"
+forgejo_core_ssh_private_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+forgejo_core_ssh_public_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+proxmox_api_url                    = "https://192.168.6.235:8006/api2/json"
+proxmox_api_token                  = "changeme"
+
+forgejo_core_cpu_cores   = 2
+forgejo_core_disk_size   = 40
+forgejo_core_tags        = ["forgejo", "prod"]
+forgejo_core_target_node = "proxmox-nucbox"
+forgejo_core_vm_source_id       = 8003
+forgejo_core_vm_name     = "forgejo-core"
+forgejo_core_vm_memory   = 8096
+
+
+forgejo_core_gateway_ip  = "192.168.6.1"
+forgejo_core_dns_domain  = "homelab"
+forgejo_core_dns_servers = ["192.168.6.231"]
+
+forgejo_core_ansible_extra_vars = [
+  "-e @./config/vars.yml"
+]
+
+forgejo_core_network_configs = [
+  {
+    bridge       = "vmbr0"             # management - port
+    mac_address  = "30:40:32:3f:5d:e0" # Usually unique per NIC
+    ipv4_address = "192.168.6.236"
+    ipv4_cidr    = "192.168.6.236/24"
+    gateway      = "192.168.6.1"
+    model        = "virtio"
+
+  },
+  {
+    bridge       = "vmbr1"             # 10Gb - Inter-VM
+    mac_address  = "56:99:98:91:17:79" # Usually unique per NIC
+    ipv4_address = "192.168.4.241"
+    ipv4_cidr    = "192.168.4.241/24"
+    gateway      = null
+    model        = "virtio"
+
+  }
+]
+
+forgejo_core_ci_user     = "ops"
+forgejo_core_ci_password = "changeme"
+forgejo_core_full_clone  = false

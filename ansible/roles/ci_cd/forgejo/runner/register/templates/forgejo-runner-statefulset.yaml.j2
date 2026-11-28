@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: forgejo-runner
+  namespace: {{ org.namespace }}
+spec:
+  replicas: 2
+  serviceName: forgejo-runner
+  selector:
+    matchLabels:
+      app: forgejo-runner
+      org: {{ org.name }}
+  template:
+    metadata:
+      labels:
+        app: forgejo-runner
+        org: {{ org.name }}
+    spec:
+      initContainers:
+        - name: register
+          image: {{ forgejo_runner_image }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ ! -f /data/.runner ]; then
+                forgejo-runner register \
+                  --no-interactive \
+                  --instance "$FORGEJO_INSTANCE_URL" \
+                  --token "$FORGEJO_RUNNER_REGISTRATION_TOKEN" \
+                  --name "{{ org.name }}-runner-$POD_NAME" \
+                  --labels {{ forgejo_runner_labels }}
+              fi
+          env:
+            - name: FORGEJO_INSTANCE_URL
+              value: "{{ forgejo_url }}"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: FORGEJO_RUNNER_REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: forgejo-runner-token
+                  key: token
+          volumeMounts:
+            - name: runner-data
+              mountPath: /data
+      containers:
+        - name: runner
+          image: data.forgejo.org/forgejo/runner:6.3.1
+          command: [ "forgejo-runner", "daemon" ]
+          env:
+            - name: DOCKER_HOST
+              value: tcp://localhost:2375
+            - name: HOME
+              value: /data
+          volumeMounts:
+            - name: runner-data
+              mountPath: /data
+        - name: dind
+          image: docker:dind
+          securityContext:
+            privileged: true
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+          volumeMounts:
+            - name: runner-data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: runner-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi

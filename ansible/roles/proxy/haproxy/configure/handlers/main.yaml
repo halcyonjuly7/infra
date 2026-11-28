@@ -1,0 +1,12 @@
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart HAProxy
+  ansible.builtin.systemd:
+    name: haproxy
+    state: restarted
+  listen: "certs updated"
+
+- name: Restore SELinux context on cert
+  ansible.builtin.command: restorecon -Rv /etc/haproxy/certs

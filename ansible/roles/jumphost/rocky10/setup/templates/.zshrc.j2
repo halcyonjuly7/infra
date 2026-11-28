@@ -1,0 +1,107 @@
+{% raw %}
+# ============================================================
+# oh-my-zsh
+# ============================================================
+export ZSH=/usr/share/oh-my-zsh
+ZSH_THEME="robbyrussell"
+plugins=(
+  git
+  kubectl
+  helm
+  docker
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+source $ZSH/oh-my-zsh.sh
+
+# ============================================================
+# PATH
+# ============================================================
+path=(
+  /usr/local/bin
+  /usr/local/go/bin
+  /usr/local/cargo/bin
+  $GOPATH/bin
+  $path
+)
+export PATH
+
+export RUSTUP_HOME=/usr/local/rustup
+export CARGO_HOME=/usr/local/cargo
+export GOPATH=/usr/local/gopath
+
+# ============================================================
+# Tool completions
+# ============================================================
+(( $+commands[kubectl] ))  && source <(kubectl completion zsh)
+(( $+commands[helm] ))     && source <(helm completion zsh)
+(( $+commands[stern] ))    && source <(stern --completion zsh)
+(( $+commands[argocd] ))   && source <(argocd completion zsh) 2>/dev/null
+
+# ============================================================
+# Aliases - Kubernetes
+# ============================================================
+alias k='kubectl'
+alias kns='kubens'
+alias kctx='kubectx'
+alias kgp='kubectl get pods'
+alias kgn='kubectl get nodes'
+alias kgs='kubectl get svc'
+alias kga='kubectl get all'
+alias kdp='kubectl describe pod'
+alias kdn='kubectl describe node'
+alias kl='kubectl logs'
+alias klf='kubectl logs -f'
+alias kex='kubectl exec -it'
+
+# ============================================================
+# Aliases - General
+# ============================================================
+(( $+commands[eza] ))      && alias ls='eza --icons' ll='eza -la --icons' lt='eza --tree --icons'
+(( $+commands[bat] ))      && alias cat='bat'
+(( $+commands[rg] ))       && alias grep='rg'
+(( $+commands[fd] ))       && alias find='fd'
+(( $+commands[nvim] ))     && alias vim='nvim' vi='nvim'
+(( $+commands[lazygit] ))  && alias lg='lazygit'
+
+# ============================================================
+# Aliases - OpenTofu
+# ============================================================
+(( $+commands[tofu] )) && {
+  alias tf='tofu'
+  alias tfi='tofu init'
+  alias tfp='tofu plan'
+  alias tfa='tofu apply'
+  alias tfd='tofu destroy'
+}
+
+# ============================================================
+# Kube prompt
+# ============================================================
+kube_prompt() {
+  local dir="$PWD"
+  while [[ "$dir" != "$HOME" && "$dir" != "/" ]]; do
+    setopt localoptions nullglob
+    local files=("$dir"/*.yaml "$dir"/*.yml "$dir"/kubeconfig*)
+    if (( ${#files} > 0 )) || [[ -d "$dir/k8s" || -d "$dir/manifests" || -d "$dir/helm" ]]; then
+      local ctx ns
+      ctx=$(awk '/^current-context:/ {print $2; exit}' "${KUBECONFIG:-$HOME/.kube/config}" 2>/dev/null)
+      [[ -z "$ctx" ]] && return
+      ns=$(kubectl config view --minify --output 'jsonpath={..namespace}' 2>/dev/null)
+      echo "${ctx}:${ns:-default}"
+      return
+    fi
+    dir="${dir%/*}"
+  done
+}
+
+precmd() {
+  local kube
+  kube=$(kube_prompt)
+  if [[ -n "$kube" ]]; then
+    PROMPT="%F{cyan}%~%f %F{yellow}⎈%f %F{cyan}${kube%%:*}%f:%F{green}${kube##*:}%f $ "
+  else
+    PROMPT="%F{cyan}%~%f $ "
+  fi
+}
+{% endraw %}

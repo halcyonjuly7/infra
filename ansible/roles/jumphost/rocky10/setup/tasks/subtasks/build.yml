@@ -1,0 +1,38 @@
+# ============================================================
+# Jumpbox Tools - Main entrypoint
+# Include all tool groups
+# ============================================================
+
+- name: Install build tools
+  ansible.builtin.package:
+    name:
+      - make
+      - cmake
+      - gcc
+      - gcc-c++
+      - openssl-devel
+      - curl
+      - ca-certificates
+      - unzip
+      - tar
+      - git
+    state: present
+  become: true
+
+- name: Install EPEL release
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+  become: true
+
+- name: Enable CRB repository
+  ansible.builtin.command:
+    cmd: dnf config-manager --set-enabled crb
+  changed_when: false
+  become: true
+
+- name: Enable EPEL repo
+  ansible.builtin.command:
+    cmd: dnf config-manager --enable epel
+  changed_when: false
+  become: true

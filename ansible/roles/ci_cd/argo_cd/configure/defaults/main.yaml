@@ -1,0 +1,4 @@
+argocd_admin: argo_admin
+argocd_password_hash_type: blowfish
+argocd_namespace: argocd
+argocd_helm_chart_version: 9.5.9

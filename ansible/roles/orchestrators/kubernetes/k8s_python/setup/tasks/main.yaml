@@ -1,0 +1,107 @@
+- name: Infrastructure Prep and Python Setup
+  block:
+    - name: Disable automatic updates to prevent dnf locks
+      ansible.builtin.systemd:
+        name: "{{ service_item }}"
+        state: stopped
+        enabled: false
+        masked: yes
+      loop:
+        - dnf-makecache.timer
+        - dnf-makecache.service
+      loop_control:
+        loop_var: service_item
+      ignore_errors: yes
+
+    - name: Force kill any existing dnf processes
+      ansible.builtin.shell: |
+        killall dnf yum || true
+      changed_when: false
+
+    - name: Remove stale dnf lock files
+      ansible.builtin.file:
+        path: "{{ lock_item }}"
+        state: absent
+      loop:
+        - /var/run/dnf.pid
+        - /var/cache/dnf/.lock
+        - /run/dnf.lock
+      loop_control:
+        loop_var: lock_item
+
+    - name: Install core python packages with retries
+      ansible.builtin.package:
+        name:
+          - python3-pip
+          - python3-devel
+        state: present
+      register: dnf_result
+      until: dnf_result is success
+      retries: 15
+      delay: 10
+
+- name: Enable EPEL repository
+  become: true
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+
+- name: Install K8s and security dependencies
+  become: true
+  block:
+    - name: Install available packages via dnf
+      ansible.builtin.package:
+        name:
+          - python3-yaml
+          - python3-jsonpatch
+          - python3-bcrypt
+          - python3-passlib
+          - python3-pip
+          - python3-packaging
+        state: present
+
+    - name: Install kubernetes python client via pip
+      ansible.builtin.pip:
+        name:
+          - kubernetes
+        executable: pip3
+        state: present
+
+
+
+- name: Helm Installation
+  block:
+    - name: Install Helm prerequisites
+      become: true
+      ansible.builtin.package:
+        name:
+          - tar
+          - git
+          - curl
+          - openssl
+        state: present
+
+    - name: Download Helm install script
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+        dest: /tmp/get_helm.sh
+        mode: '0700'
+
+    - name: Execute Helm install script
+      ansible.builtin.shell: /tmp/get_helm.sh
+      environment:
+        PATH: "/usr/local/bin:/usr/bin:/bin"
+        HELM_INSTALL_DIR: /usr/local/bin
+      args:
+        creates: /usr/local/bin/helm
+      changed_when: false
+
+    - name: Verify helm binary exists
+      ansible.builtin.stat:
+        path: /usr/local/bin/helm
+      register: helm_binary
+
+    - name: Confirm helm installed
+      ansible.builtin.debug:
+        msg: "Helm installed at /usr/local/bin/helm"
+      when: helm_binary.stat.exists

@@ -1,0 +1,3 @@
+---
+k8s_temp_key_path: /tmp/kubernetes-release.key
+k8s_apt_keyring_path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg

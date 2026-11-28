@@ -1,0 +1,14 @@
+proxmox_template_name         = "ubuntu-2604"
+proxmox_vm_cores              = 4
+proxmox_vm_memory             = 4096
+proxmox_disk_size             = "60G"
+proxmox_disk_storage_pool     = "local-lvm"
+proxmox_network_adapter_model = "virtio"
+proxmox_network_bridge        = "vmbr0"
+proxmox_network_tag           = "10"
+proxmox_ci_user               = "kubeadmin"
+proxmox_ci_password           = "changeme"
+proxmox_ssh_publick_key_path  = "~/.ssh/id_rsa.pub"
+proxmox_target_node           = "proxmox-nucbox"
+proxmox_vm_name               = "k8s-node"
+proxmox_vm_count              = 3

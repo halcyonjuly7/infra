@@ -1,0 +1,4 @@
+forgejo_runner_image: data.forgejo.org/forgejo/runner:6.3.1
+forgejo_runner_name: "forgejo-runner"
+forgejo_namespace: "forgejo"
+forgejo_runner_labels: "docker:docker://ghcr.io/catthehacker/ubuntu:act-22.04,ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-22.04"

@@ -1,0 +1,17 @@
+target_roles:
+  - "orchestrators/kubernetes/k8s_python/setup"
+  - "orchestrators/kubernetes/k8s_node/setup"
+
+
+
+users: [
+  {
+    name: "halcyonjuly7",
+    ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE9htbStXr7y314ffNO1CIl6QVpnkgayhuDEujNMvgD0 jumphost",
+    groups: [ "admin" ],
+    sudo: true
+  }
+]
+
+
+

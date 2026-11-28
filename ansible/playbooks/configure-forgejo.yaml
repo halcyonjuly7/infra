@@ -1,0 +1,7 @@
+- name: "ArgoCD Bootstrap"
+  hosts: forgejo_master
+  become: true
+  vars_files:
+    - ../secrets_vars.yml
+  roles:
+    - ci_cd/forgejo/core/configure

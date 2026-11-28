@@ -1,0 +1,37 @@
+haproxy_playbook_path        = "/path/to/repo/ansible/site.yml"
+haproxy_roles_path           = "/path/to/repo/ansible/roles"
+haproxy_ssh_private_key_path = "/home/youruser/.ssh/jumphost-homelab"
+haproxy_ssh_public_keys      = ["/home/youruser/.ssh/jumphost-homelab.pub"]
+proxmox_api_url                    = "https://192.168.6.235:8006/api2/json"
+proxmox_api_token                  = "changeme"
+
+
+
+haproxy_ci_password        = "changeme"
+haproxy_cpu_cores          = 2
+haproxy_disk_size          = 40
+haproxy_tags               = ["haproxy", "prod"]
+haproxy_target_node        = "proxmox-nucbox"
+haproxy_template_source_id = 8007
+haproxy_vm_name            = "haproxy"
+haproxy_vm_memory          = 2096
+
+
+haproxy_gateway_ip  = "192.168.4.1"
+haproxy_dns_domain  = "homelab"
+haproxy_dns_servers = ["192.168.6.231"]
+
+haproxy_network_configs = [
+  {
+    bridge       = "vmbr1" # 10Gb - Inter-VM
+    mac_address  = null
+    ipv4_address = "dhcp" #
+    ipv4_cidr    = "dhcp"
+    gateway      = "192.168.4.1"
+    model        = "virtio"
+  }
+]
+
+haproxy_extra_vars = [
+  "-e @./config/haproxy_vars.yml"
+]

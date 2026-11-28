@@ -1,0 +1,6 @@
+target_roles: [ "orchestrators/kubernetes/k8s_service_account" ]
+
+sa_name: "forgejo-runner"
+k8s_namespace: "forgejo-homelab"
+kubeconfig_output_path: "/tmp/forgejo-deploy-kubeconfig.yaml"
+state: "present"

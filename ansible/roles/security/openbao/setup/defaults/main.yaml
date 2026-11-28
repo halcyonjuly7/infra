@@ -1,0 +1,9 @@
+openbao_storage_path: "/opt/openbao/data"
+openbao_listen_address: "0.0.0.0:8200"
+openbao_tls_disable: 1
+openbao_ui_enabled: true
+openbao_config_path: "/etc/openbao.d/openbao.hcl"
+openbao_systemd_override_path: "/etc/systemd/system/openbao.service.d"
+openbao_systemd_override_file: "override.conf"
+age_key_path: "~/.age/homelab.key"
+age_public_key: "age1vehvrteaax0cdaqlhwtrc2rccwu6q7r33825p4ek09cuahmcx52q05q2f9"

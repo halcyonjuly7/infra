@@ -1,0 +1,22 @@
+- name: add enviroment policies for openbao
+  hosts: all
+  tasks:
+    - name: Create Environment Secrets Engines
+      community.hashi_vault.vault_secrets_engine:
+        name: "secret"
+        backend_type: kv-v2
+        description: "Main storage for all environment secrets"
+        state: present
+
+    - name: Apply Environment Policies
+      community.hashi_vault.vault_policy:
+        name: "policy-{{ item }}"
+        rules: |
+          path "secret/data/{{ item }}/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+        state: present
+      loop:
+        - dev
+        - staging
+        - prod

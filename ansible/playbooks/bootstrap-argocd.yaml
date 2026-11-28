@@ -1,0 +1,7 @@
+- name: "ArgoCD Bootstrap"
+  hosts: k8s_control_plane
+  become: true
+  vars_files:
+    - ../secrets_vars.yml
+  roles:
+    - ci_cd/argo_cd/configure

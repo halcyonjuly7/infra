@@ -1,0 +1,16 @@
+nexus_playbook_path        = "nexus_playbook.yaml"
+nexus_roles_path           = "/path/to/repo/ansible/roles"
+nexus_ssh_private_key_path = "/home/youruser/.ssh/homelab_ed25519"
+nexus_ssh_public_keys      = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+proxmox_api_url            = "https://192.168.68.76:8006/api2/json"
+proxmox_api_token          = "changeme"
+
+nexus_password    = "changeme"
+nexus_cpu_cores   = 2
+nexus_disk_size   = 20
+nexus_tags        = ["nexus", "prod"]
+nexus_target_node = "proxmox-nucbox"
+nexus_vm_id       = 8000
+nexus_vm_name     = "nexus"
+nexus_vm_memory   = 4096
+nexus_network_ipv4_address = "192.168.68.91"

@@ -1,0 +1,7 @@
+
+target_ip = "192.168.4.101"
+private_key_path = "~/.ssh/homelab_ed25519"
+vars_path = "./vars.yml"
+playbook_path = "/path/to/repo/ansible/site.yml"
+user = "ops"
+roles_path = "/path/to/repo/ansible/roles"

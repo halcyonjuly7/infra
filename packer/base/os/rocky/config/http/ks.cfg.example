@@ -1,0 +1,54 @@
+# Rocky Linux 10 Setup
+skipx
+cmdline
+eula --agreed
+firstboot --disable
+reboot --eject
+
+# 1. Identity & Locale
+lang en_US.UTF-8
+keyboard --vckeymap=us --xlayouts='us'
+timezone UTC --utc
+url --url="https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/"
+
+# Use the same hashed password from your autoinstall
+rootpw --lock
+user --name=packer --groups=wheel --password=<sha512-crypt-hash> --iscrypted
+
+# 2. Network Configuration (ens18 and ens19)
+# Rocky 10 relies strictly on NetworkManager
+
+
+network --bootproto=dhcp --device=link --activate --onboot=on --hostname=rocky-base
+
+
+
+# 3. Storage (Direct/Standard)
+ignoredisk --only-use=vda
+zerombr
+clearpart --all --initlabel --drives=vda
+autopart --type=plain --fstype=xfs --noswap
+bootloader --boot-drive=vda
+
+# 4. Packages
+%packages
+@^minimal-environment
+qemu-guest-agent
+cloud-init
+curl
+openssh-server
+sudo
+%end
+
+# 5. Post-Installation
+%post --log=/var/log/ks-post.log
+echo "packer ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/packer
+chmod 0440 /etc/sudoers.d/packer
+
+systemctl enable qemu-guest-agent
+systemctl enable cloud-init
+systemctl mask dnf-makecache.timer
+
+touch /.autorelabel
+
+%end

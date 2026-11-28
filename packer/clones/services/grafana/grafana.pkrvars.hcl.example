@@ -1,0 +1,24 @@
+proxmox_clone_api_url   = "https://192.168.68.76:8006/api2/json"
+proxmox_clone_api_user  = "packer@pve!packer-token"
+proxmox_clone_api_token = "changeme"
+proxmox_clone_node      = "proxmox-nucbox"
+
+proxmox_clone_vm_name  = "grafana-template"
+proxmox_clone_vm_cores = 2
+proxmox_clone_vm_memory = 2098
+proxmox_clone_disk_size = "30G"
+proxmox_clone_full = false
+
+proxmox_clone_ssh_username = "packer"
+proxmox_clone_ssh_password = "changeme"
+proxmox_clone_ssh_private_key_file = "~/.ssh/homelab_ed25519"
+
+
+proxmox_clone_template_description = "grafana-template"
+
+proxmox_clone_ansible_target_roles = ["common", "observability/grafana/setup"]
+proxmox_clone_ansible_custom_vars = {}
+proxmox_clone_ansible_tags = ["forgejo-template"]
+proxmox_clone_ansible_roles_path = "/path/to/repo/ansible/roles"
+
+proxmox_clone_vm_id=8002

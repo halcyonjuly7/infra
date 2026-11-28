@@ -1,0 +1,66 @@
+- name: Enable and Start OpenBao
+  ansible.builtin.systemd:
+    name: openbao
+    state: started
+    enabled: yes
+
+- name: Wait for OpenBao to be reachable
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 8200
+    timeout: 30
+
+- name: Get OpenBao status
+  ansible.builtin.command: bao status -format=json
+  register: bao_status_raw
+  failed_when: false
+  changed_when: false
+  environment:
+    BAO_ADDR: "http://127.0.0.1:8200"
+
+- name: Set status fact
+  ansible.builtin.set_fact:
+    bao_status: "{{ bao_status_raw.stdout | from_json }}"
+  when: bao_status_raw.rc in [0, 2] and bao_status_raw.stdout | length > 0
+
+- name: Perform Initialization
+  ansible.builtin.command: bao operator init -format=json
+  register: init_output
+  when: not bao_status.initialized
+  no_log: true
+
+- name: Save Keys to local controller
+  ansible.builtin.copy:
+    content: "{{ init_output.stdout }}"
+    dest: "./vault_keys_{{ inventory_hostname }}.json"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: init_output.changed
+
+- name: Set unseal source from init output
+  ansible.builtin.set_fact:
+    unseal_source: "{{ init_output.stdout }}"
+  when: init_output.changed
+
+- name: Set unseal source from local file
+  ansible.builtin.set_fact:
+    unseal_source: "{{ lookup('file', './vault_keys_' + inventory_hostname + '.json', errors='ignore') }}"
+  when: not init_output.changed
+  delegate_to: localhost
+  become: false
+
+- name: Unseal the Vault
+  ansible.builtin.command: "bao operator unseal {{ item }}"
+  loop: "{{ (unseal_source | from_json).unseal_keys_hex[0:3] }}"
+  when: bao_status.sealed | bool
+  environment:
+    BAO_ADDR: "http://127.0.0.1:8200"
+
+- name: Encrypt the keys with SOPS
+  ansible.builtin.shell: >
+    sops --encrypt --age {{ age_public_key }}
+    ./vault_keys_{{ inventory_hostname }}.json > ./vault_keys_{{ inventory_hostname }}.enc.json
+  delegate_to: localhost
+  become: false
+  when: init_output.changed

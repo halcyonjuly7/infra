@@ -1,0 +1,56 @@
+- name: Add Grafana repository
+  ansible.builtin.deb822_repository:
+    name: grafana
+    types: [ deb ]
+    uris: https://apt.grafana.com
+    signed_by: https://apt.grafana.com/gpg.key
+    suites: stable
+    components: [ main ]
+    state: present
+    enabled: yes
+
+- name: Install Grafana package
+  ansible.builtin.package:
+    name: grafana
+    state: present
+    update_cache: yes
+  register: apt_result
+  until: apt_result is success
+  retries: 10
+  delay: 10
+
+- name: Create directory for JSON dashboard files
+  ansible.builtin.file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+
+
+- name: Copy Grafana Dashboard Config
+  ansible.builtin.template:
+    src: standard_dashboard.yaml.j2
+    dest: /etc/grafana/provisioning/dashboards/main.yaml
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+
+- name: Copy Grafana Dashboard JSON
+  ansible.builtin.template:
+    src: system_metrics.json
+    dest: /var/lib/grafana/dashboards/system_metrics.json
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+
+- name: Ensure Grafana provisioning directory exists
+  ansible.builtin.file:
+    path: /etc/grafana/provisioning/datasources
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+

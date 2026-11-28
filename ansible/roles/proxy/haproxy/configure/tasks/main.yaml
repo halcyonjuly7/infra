@@ -1,0 +1,80 @@
+- name: Remove default HAProxy conf.d configs
+  ansible.builtin.file:
+    path: /etc/haproxy/conf.d
+    state: absent
+
+- name: Recreate empty conf.d directory
+  ansible.builtin.file:
+    path: /etc/haproxy/conf.d
+    state: directory
+    mode: '0755'
+
+- name: Ensure HAProxy certs directory exists
+  ansible.builtin.file:
+    path: /etc/haproxy/certs
+    state: directory
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Deploy HAProxy config
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: '0644'
+    validate: haproxy -c -f %s
+  notify: Restart HAProxy
+
+- name: Flush handlers to restart HAProxy before checking ports
+  ansible.builtin.meta: flush_handlers
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Open firewall port for k8s API
+  ansible.posix.firewalld:
+    port: "{{ haproxy_k8s_frontend_port }}/tcp"
+    permanent: true
+    state: enabled
+    immediate: true
+  when: ansible_facts.services['firewalld.service'] is defined and ansible_facts.services['firewalld.service']['state'] == 'running'
+
+- name: Open HAProxy stats port
+  ansible.posix.firewalld:
+    port: "{{ haproxy_stats_port }}/tcp"
+    permanent: true
+    state: enabled
+    immediate: true
+  when: ansible_facts.services['firewalld.service'] is defined and ansible_facts.services['firewalld.service']['state'] == 'running'
+
+- name: Start and verify HAProxy is running
+  ansible.builtin.systemd:
+    name: haproxy
+    state: started
+  register: haproxy_service
+
+- name: Wait for HAProxy to be listening on k8s API port
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ haproxy_k8s_frontend_port }}"
+    timeout: 30
+
+- name: Wait for HAProxy to be listening on Forgejo port
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ haproxy_forgejo_frontend_port }}"
+    timeout: 30
+
+- name: Verify HAProxy stats page is reachable
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ haproxy_stats_port }}/stats"
+    user: "{{ haproxy_stats_user }}"
+    password: "{{ haproxy_stats_password }}"
+    force_basic_auth: true
+    status_code: 200
+  register: stats_check
+  retries: 3
+  delay: 5
+  until: stats_check.status == 200

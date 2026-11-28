@@ -1,0 +1,6 @@
+- name:
+  ansible.builtin.package:
+    name: podman
+    state: present
+    update_cache: yes
+

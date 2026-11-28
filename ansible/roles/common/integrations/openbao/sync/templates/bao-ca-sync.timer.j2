@@ -1,0 +1,11 @@
+# common/integrations/openbao/templates/bao-ca-sync.timer.j2
+[Unit]
+Description=Run bao-ca-sync periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec={{ bao_ca_sync_interval }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

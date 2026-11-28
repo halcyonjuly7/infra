@@ -1,0 +1,20 @@
+forgejo_version: "forgejo:15"
+postgres_version: "18"
+forgejo_install_dir: "/opt/forgejo"
+forgejo_data_dir: "/opt/forgejo/data"
+forgejo_db_dir: "./postgres"
+forgejo_admin_username: "forgejo"
+forgejo_admin_email: "admin@forgejo.example.com"
+forgejo_admin_uid: "1000"
+forgejo_container_name: "forgejo"
+forgejo_org_name: "homelab"
+age_key_path: "~/.age/homelab-master.key"
+forgejo_host: "https://{{ ansible_host }}:3000"
+
+forgejo_port: 3000
+forgejo_ssh_port: 2222
+
+
+db_name: "forgejo"
+db_user: "forgejo"
+

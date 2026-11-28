@@ -1,0 +1,20 @@
+[Service]
+# We must clear the existing ExecStart before defining a new one
+ExecStart=
+# Start the server with our specific config and recommended production flags
+ExecStart=/usr/bin/bao server -config=/etc/openbao.d/openbao.hcl
+
+# Ensure the process has the capability to lock memory (mlock)
+# This prevents secrets from being swapped to disk.
+AmbientCapabilities=CAP_IPC_LOCK
+CapabilityBoundingSet=CAP_IPC_LOCK
+NoNewPrivileges=yes
+
+# Reliability: Restart the service if it crashes
+Restart=on-failure
+RestartSec=5
+
+[Unit]
+# Ensure the network and storage are ready before starting
+After=network-online.target
+Wants=network-online.target

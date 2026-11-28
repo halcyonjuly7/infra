@@ -1,0 +1,10 @@
+age_key_path: "~/.age/homelab-master.key"
+forgejo_host: ""
+forgejo_admin_username: "admin"
+forgejo_admin_email: "admin@example.com"
+forgejo_orgs:
+  - name: "homelab"
+    full_name: "Home Lab Operations"
+    description: "Dedicated organization for homelab"
+    visibility: "private"
+

@@ -1,0 +1,9 @@
+# orchestrators/kubernetes/k8s_node/integrations/openbao/files/bao-ca-sync.service
+[Unit]
+Description=Sync internal CA cert from OpenBao PKI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bao-ca-sync.sh

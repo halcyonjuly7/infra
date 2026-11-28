@@ -1,0 +1,9 @@
+- name: "Kubernetes Master Setup"
+  hosts: all
+  become: true
+  gather_facts: false
+  roles:
+    - role: orchestrators/kubernetes/k8s_python
+    - role: orchestrators/kubernetes/k8s_master_setup
+      vars:
+        ansible_python_interpreter: /opt/ansible_venv/bin/python

@@ -1,0 +1,37 @@
+- name: Create service account token
+  kubernetes.core.k8s:
+    state: "{{ state }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ sa_name }}-token"
+        namespace: "{{ k8s_namespace }}"
+        annotations:
+          kubernetes.io/service-account.name: "{{ sa_name }}"
+      type: kubernetes.io/service-account-token
+
+- name: Capture token
+  block:
+    - name: Wait for token to be populated
+      kubernetes.core.k8s_info:
+        kind: Secret
+        name: "{{ sa_name }}-token"
+        namespace: "{{ k8s_namespace }}"
+      register: sa_secret
+      until: sa_secret.resources[0].data.token is defined
+      retries: 10
+      delay: 3
+
+    - name: Decode token
+      set_fact:
+        sa_token: "{{ sa_secret.resources[0].data.token | b64decode }}"
+
+    - name: Get cluster CA
+      set_fact:
+        cluster_ca: "{{ sa_secret['resources'][0]['data']['ca.crt'] }}"
+
+    - name: Show token (save this as KUBECONFIG secret after next task)
+      debug:
+        msg: "Token generated for {{ sa_name }} — kubeconfig will be written to {{ kubeconfig_output_path }}"
+  when: state == 'present'

@@ -1,0 +1,32 @@
+- name: Issue certificates from OpenBao intermediate CA
+  ansible.builtin.uri:
+    url: "{{ bao_addr }}/v1/pki_int/issue/{{ item.role_name }}"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ bao_token }}"
+    body_format: json
+    body:
+      common_name: "{{ item.common_name }}"
+      ttl: "{{ item.ttl }}"
+  register: pki_issue_results
+  no_log: true
+  loop: "{{ pki_certs }}"
+  loop_control:
+    label: "{{ item.common_name }}"
+
+- name: Write combined cert+chain+key for each service
+  ansible.builtin.copy:
+    content: >-
+      {{ item.json.data.certificate }}
+      {{ item.json.data.ca_chain | join('\n') }}
+      {{ item.json.data.private_key }}
+    dest: "{{ pki_certs[ansible_loop.index0].dest }}"
+    mode: '0600'
+    owner: "{{ pki_certs[ansible_loop.index0].owner | default('root') }}"
+    group: "{{ pki_certs[ansible_loop.index0].group | default('root') }}"
+  no_log: true
+  loop: "{{ pki_issue_results.results }}"
+  loop_control:
+    extended: true
+    label: "{{ pki_certs[ansible_loop.index0].dest }}"
+  notify: "certs updated"

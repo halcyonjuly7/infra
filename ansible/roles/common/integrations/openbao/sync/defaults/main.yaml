@@ -1,0 +1,5 @@
+bao_addr: "https://192.168.4.239:8200"
+bao_pki_mount: "pki_int"
+bao_ca_dest_dir: "/etc/pki/ca-trust/source/anchors"
+bao_ca_dest_file: "internal-ca.crt"
+bao_ca_sync_interval: "6h"

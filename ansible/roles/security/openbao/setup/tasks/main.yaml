@@ -1,0 +1,58 @@
+- name: Install EPEL repository
+  ansible.builtin.package:
+    name: epel-release
+    state: present
+
+- name: Install OpenBao packages
+  ansible.builtin.package:
+    name: openbao
+    state: present
+
+- name: Ensure Infrastructure Directories Exist
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: openbao
+    group: openbao
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/openbao.d, mode: '0750' }
+    - { path: /opt/openbao/data, mode: '0700' }
+
+- name: Deploy OpenBao HCL configuration
+  ansible.builtin.template:
+    src: openbao.hcl.j2
+    dest: "{{ openbao_config_path }}"
+    owner: openbao
+    group: openbao
+    mode: '0640'
+  notify: Restart OpenBao
+
+- name: Create Systemd Override Directory
+  ansible.builtin.file:
+    path: "{{ openbao_systemd_override_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Configure Systemd to use custom HCL path
+  ansible.builtin.template:
+    dest: "{{ openbao_systemd_override_path }}/{{ openbao_systemd_override_file }}"
+    src: openbao.service.j2
+    mode: '0644'
+
+- name: Configure Shell Environment for CLI
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    line: 'BAO_ADDR="http://127.0.0.1:8200"'
+    state: present
+
+- name: Allow OpenBao API/UI Port
+  ansible.posix.firewalld:
+    port: 8200/tcp
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: yes

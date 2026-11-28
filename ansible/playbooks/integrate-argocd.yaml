@@ -1,0 +1,12 @@
+- name: "ArgoCD Bootstrap"
+  hosts: local
+  become: true
+  vars_files:
+    - ../secrets_vars.yml
+  roles:
+    - ci_cd/argo_cd/integrations/forgejo
+  vars:
+    forgejo_url: "http://192.168.4.241:3000/homelab/git-ops"
+    forgejo_user: "forgejo-platform-bot"
+    argocd_address: 192.168.4.63:32080
+    argocd_user: admin

@@ -1,0 +1,72 @@
+dev_master_ansible_playbook_path = "playbooks/master_playbook.yaml"
+dev_master_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_master_cpu_cores             = 2
+dev_master_disk_size             = 30
+dev_master_password              = "changeme"
+dev_master_private_ssh_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+dev_master_public_ssh_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+dev_master_tags                  = ["kube-master", "dev"]
+dev_master_target_node           = "proxmox-nucbox"
+dev_master_vm_memory             = 4098
+dev_master_vm_name               = "kube-master"
+
+
+dev_worker_ansible_playbook_path = "playbooks/worker_playbook.yaml"
+dev_worker_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_worker_cpu_cores             = 2
+dev_worker_disk_size             = 30
+dev_worker_password              = "changeme"
+dev_worker_private_ssh_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+dev_worker_public_ssh_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+dev_worker_tags                  = ["kube-worker", "dev"]
+dev_worker_target_node           = "proxmox-nucbox"
+dev_worker_vm_memory             = 4096
+dev_worker_vm_name               = "kube-worker"
+dev_kube_worker_count            = 2
+
+
+
+dev_argo_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_argo_ansible_playbook_path = "playbooks/argocd_playbook.yaml"
+dev_argo_private_ssh_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+
+
+
+
+dev_grafana_ansible_playbook_path = "playbooks/grafana_playbook.yaml"
+dev_grafana_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_grafana_cpu_cores             = 2
+dev_grafana_disk_size             = 40
+dev_grafana_password              = "changeme"
+dev_grafana_private_ssh_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+dev_grafana_public_ssh_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+dev_grafana_tags                  = ["grafana", "dev"]
+dev_grafana_target_node           = "proxmox-nucbox"
+dev_grafana_vm_memory             = 4096
+dev_grafana_vm_name               = "grafana"
+dev_grafana_worker_count          = 1
+dev_grafana_vm_id                 = 8000
+
+
+dev_victoria_metrics_ansible_playbook_path = "playbooks/victoria_metrics.yaml"
+dev_victoria_metrics_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_victoria_metrics_cpu_cores             = 2
+dev_victoria_metrics_disk_size             = 40
+dev_victoria_metrics_password              = "changeme"
+dev_victoria_metrics_private_ssh_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+dev_victoria_metrics_public_ssh_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+dev_victoria_metrics_tags                  = ["observability", "dev"]
+dev_victoria_metrics_target_node           = "proxmox-nucbox"
+dev_victoria_metrics_vm_memory             = 4096
+dev_victoria_metrics_vm_name               = "victoria-metrics"
+dev_victoria_metrics_worker_count          = 1
+dev_victoria_metrics_vm_id                 = 8000
+
+dev_otel_ansible_playbook      = "playbooks/otel_playbook.yaml"
+dev_otel_ansible_roles_path    = "/path/to/repo/ansible/roles"
+dev_otel_ssh_private_keys_path = "/home/youruser/.ssh/homelab_ed25519"
+
+proxmox_api_url   = "https://192.168.68.76:8006/api2/json"
+proxmox_api_token = "changeme"
+
+dev_reboot_playbook = "playbooks/reboot_playbook.yaml"

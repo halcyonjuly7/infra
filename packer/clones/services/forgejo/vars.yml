@@ -1,0 +1,4 @@
+target_roles: [
+  "containers/docker",
+  "ci_cd/forgejo/core/configure"
+]

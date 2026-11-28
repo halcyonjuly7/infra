@@ -1,0 +1,14 @@
+- name: Read Join command
+  set_fact:
+    join_command: "{{ (lookup('file', '/tmp/join-command.txt') | from_json).join_command }}"
+
+- name: Wait for containerd socket to be created
+  ansible.builtin.wait_for:
+    path: /var/run/containerd/containerd.sock
+    state: present
+    timeout: 30
+
+- name: Join Kubernetes cluster
+  command: "{{ join_command }}"
+  register: join_result
+  changed_when: join_result.rc != 0

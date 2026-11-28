@@ -1,0 +1,289 @@
+# ============================================================
+# Kubernetes Tools
+# kubectl, helm, k9s, kubectx, kubens, stern, kustomize
+# ============================================================
+
+- name: Install kubectl
+  block:
+    - name: Add official Kubernetes YUM repository
+      ansible.builtin.yum_repository:
+        name: kubernetes
+        description: Kubernetes
+        baseurl: "https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/rpm/"
+        enabled: true
+        gpgcheck: true
+        gpgkey: "https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/rpm/repodata/repomd.xml.key"
+        repo_gpgcheck: true
+
+    - name: Install kubectl package
+      ansible.builtin.package:
+        name: kubectl
+        state: present
+      become: true
+
+- name: Install Helm
+  block:
+    - name: Get latest Helm version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/helm/helm/releases/latest
+        return_content: true
+      register: helm_release
+
+    - name: Download Helm binary tarball
+      ansible.builtin.get_url:
+        url: "https://get.helm.sh/helm-{{ helm_release.json.tag_name }}-linux-amd64.tar.gz"
+        dest: /tmp/helm.tar.gz
+        mode: '0644'
+
+    - name: Create Helm extraction directory
+      ansible.builtin.file:
+        path: /tmp/helm_extract
+        state: directory
+        mode: '0755'
+
+    - name: Extract Helm binary
+      ansible.builtin.unarchive:
+        src: /tmp/helm.tar.gz
+        dest: /tmp/helm_extract/
+        remote_src: true
+
+    - name: Install Helm binary
+      ansible.builtin.copy:
+        src: /tmp/helm_extract/linux-amd64/helm
+        dest: /usr/local/bin/helm
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up Helm temp files
+      ansible.builtin.file:
+        path: "{{ helm_item }}"
+        state: absent
+      loop:
+        - /tmp/helm.tar.gz
+        - /tmp/helm_extract
+      loop_control:
+        loop_var: helm_item
+
+- name: Install k9s
+  block:
+    - name: Get latest k9s version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/derailed/k9s/releases/latest
+        return_content: true
+      register: k9s_release
+
+    - name: Download k9s
+      ansible.builtin.get_url:
+        url: "https://github.com/derailed/k9s/releases/download/{{ k9s_release.json.tag_name }}/k9s_Linux_amd64.tar.gz"
+        dest: /tmp/k9s.tar.gz
+        mode: '0644'
+
+    - name: Create k9s extraction directory
+      ansible.builtin.file:
+        path: /tmp/k9s_extract
+        state: directory
+        mode: '0755'
+
+    - name: Extract k9s
+      ansible.builtin.unarchive:
+        src: /tmp/k9s.tar.gz
+        dest: /tmp/k9s_extract/
+        remote_src: true
+
+    - name: Install k9s binary
+      ansible.builtin.copy:
+        src: /tmp/k9s_extract/k9s
+        dest: /usr/local/bin/k9s
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up k9s temp files
+      ansible.builtin.file:
+        path: "{{ k9s_item }}"
+        state: absent
+      loop:
+        - /tmp/k9s.tar.gz
+        - /tmp/k9s_extract
+      loop_control:
+        loop_var: k9s_item
+
+- name: Install kubectx and kubens
+  block:
+    - name: Get latest kubectx version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/ahmetb/kubectx/releases/latest
+        return_content: true
+      register: kubectx_release
+
+    - name: Download kubectx
+      ansible.builtin.get_url:
+        url: "https://github.com/ahmetb/kubectx/releases/download/{{ kubectx_release.json.tag_name }}/kubectx_{{ kubectx_release.json.tag_name }}_linux_x86_64.tar.gz"
+        dest: /tmp/kubectx.tar.gz
+        mode: '0644'
+
+    - name: Create kubectx extraction directory
+      ansible.builtin.file:
+        path: /tmp/kubectx_extract
+        state: directory
+        mode: '0755'
+
+    - name: Extract kubectx
+      ansible.builtin.unarchive:
+        src: /tmp/kubectx.tar.gz
+        dest: /tmp/kubectx_extract/
+        remote_src: true
+
+    - name: Install kubectx binary
+      ansible.builtin.copy:
+        src: /tmp/kubectx_extract/kubectx
+        dest: /usr/local/bin/kubectx
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Download kubens
+      ansible.builtin.get_url:
+        url: "https://github.com/ahmetb/kubectx/releases/download/{{ kubectx_release.json.tag_name }}/kubens_{{ kubectx_release.json.tag_name }}_linux_x86_64.tar.gz"
+        dest: /tmp/kubens.tar.gz
+        mode: '0644'
+
+    - name: Create kubens extraction directory
+      ansible.builtin.file:
+        path: /tmp/kubens_extract
+        state: directory
+        mode: '0755'
+
+    - name: Extract kubens
+      ansible.builtin.unarchive:
+        src: /tmp/kubens.tar.gz
+        dest: /tmp/kubens_extract/
+        remote_src: true
+
+    - name: Install kubens binary
+      ansible.builtin.copy:
+        src: /tmp/kubens_extract/kubens
+        dest: /usr/local/bin/kubens
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up kubectx and kubens temp files
+      ansible.builtin.file:
+        path: "{{ kubectx_item }}"
+        state: absent
+      loop:
+        - /tmp/kubectx.tar.gz
+        - /tmp/kubens.tar.gz
+        - /tmp/kubectx_extract
+        - /tmp/kubens_extract
+      loop_control:
+        loop_var: kubectx_item
+
+- name: Install stern
+  block:
+    - name: Get latest stern version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/stern/stern/releases/latest
+        return_content: true
+      register: stern_release
+
+    - name: Download stern
+      ansible.builtin.get_url:
+        url: "https://github.com/stern/stern/releases/download/{{ stern_release.json.tag_name }}/stern_{{ stern_release.json.tag_name | regex_replace('^v', '') }}_linux_amd64.tar.gz"
+        dest: /tmp/stern.tar.gz
+        mode: '0644'
+
+    - name: Create stern extraction directory
+      ansible.builtin.file:
+        path: /tmp/stern_extract
+        state: directory
+        mode: '0755'
+
+    - name: Extract stern
+      ansible.builtin.unarchive:
+        src: /tmp/stern.tar.gz
+        dest: /tmp/stern_extract/
+        remote_src: true
+
+    - name: Install stern binary
+      ansible.builtin.copy:
+        src: /tmp/stern_extract/stern
+        dest: /usr/local/bin/stern
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up stern temp files
+      ansible.builtin.file:
+        path: "{{ stern_item }}"
+        state: absent
+      loop:
+        - /tmp/stern.tar.gz
+        - /tmp/stern_extract
+      loop_control:
+        loop_var: stern_item
+
+- name: Install kustomize
+  block:
+    - name: Get kustomize releases list
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/kubernetes-sigs/kustomize/releases?per_page=20
+        return_content: true
+      register: kustomize_releases
+
+    - name: Set kustomize version fact
+      ansible.builtin.set_fact:
+        kustomize_tag: >-
+          {{ (kustomize_releases.json
+              | selectattr('tag_name', 'match', '^kustomize/')
+              | first).tag_name }}
+
+    - name: Create kustomize extraction directory
+      ansible.builtin.file:
+        path: /tmp/kustomize_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download kustomize
+      ansible.builtin.get_url:
+        url: "https://github.com/kubernetes-sigs/kustomize/releases/download/{{ kustomize_tag }}/kustomize_{{ kustomize_tag | regex_replace('^kustomize/', '') }}_linux_amd64.tar.gz"
+        dest: /tmp/kustomize.tar.gz
+        mode: '0644'
+
+    - name: Extract kustomize
+      ansible.builtin.unarchive:
+        src: /tmp/kustomize.tar.gz
+        dest: /tmp/kustomize_extract/
+        remote_src: true
+
+    - name: Install kustomize binary
+      ansible.builtin.copy:
+        src: /tmp/kustomize_extract/kustomize
+        dest: /usr/local/bin/kustomize
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up kustomize temp files
+      ansible.builtin.file:
+        path: "{{ kustomize_item }}"
+        state: absent
+      loop:
+        - /tmp/kustomize.tar.gz
+        - /tmp/kustomize_extract
+      loop_control:
+        loop_var: kustomize_item

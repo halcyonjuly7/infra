@@ -1,0 +1,124 @@
+kube_master_playbook_path        = "/path/to/repo/ansible/site.yml"
+kube_master_roles_path           = "/path/to/repo/ansible/roles"
+kube_master_ssh_private_key_path = "/home/youruser/.ssh/jumphost-homelab"
+kube_master_ssh_public_keys      = ["/home/youruser/.ssh/jumphost-homelab.pub"]
+
+
+kube_master_ci_password        = "changeme"
+kube_master_cpu_cores          = 6
+kube_master_disk_size          = 40
+kube_master_tags               = ["kube-master", "prod"]
+kube_master_target_node        = "proxmox-nucbox"
+kube_master_template_source_id = 8004
+kube_master_vm_name            = "kube-master"
+kube_master_vm_memory          = 8096
+
+
+kube_master_gateway_ip  = "192.168.6.1"
+kube_master_dns_domain  = "homelab"
+kube_master_dns_servers = ["192.168.6.231"]
+
+kube_master_network_configs = [
+
+  {
+    bridge       = "vmbr1" # 10Gb - Inter-VM
+    mac_address  = null
+    ipv4_address = "dhcp" #
+    ipv4_cidr    = "dhcp"
+    gateway      = "192.168.4.1"
+    model        = "virtio"
+
+  }
+]
+
+kube_master_extra_vars = [
+  "-e @./config/master_vars.yml"
+]
+
+
+
+
+
+kube_worker_playbook_path        = "/path/to/repo/ansible/site.yml"
+kube_worker_roles_path           = "/path/to/repo/ansible/roles"
+kube_worker_ssh_private_key_path = "/home/youruser/.ssh/jumphost-homelab"
+kube_worker_ssh_public_keys      = ["/home/youruser/.ssh/jumphost-homelab.pub"]
+
+
+kube_worker_ci_password        = "changeme"
+kube_worker_cpu_cores          = 4
+kube_worker_disk_size          = 40
+kube_worker_tags               = ["kube-worker", "prod"]
+kube_worker_target_node        = "proxmox-nucbox"
+kube_worker_template_source_id = 8004
+kube_worker_vm_name            = "kube-worker"
+kube_worker_vm_memory          = 6096
+
+
+kube_worker_gateway_ip  = "192.168.4.1"
+kube_worker_dns_domain  = "homelab"
+kube_worker_dns_servers = ["192.168.6.231"]
+
+kube_worker_network_configs = [
+
+
+  {
+    bridge       = "vmbr1" # 10Gb - Inter-VM
+    mac_address  = null
+    ipv4_address = "dhcp" #
+    ipv4_cidr    = "dhcp"
+    gateway      = "192.168.4.1"
+    model        = "virtio"
+  }
+]
+
+kube_worker_extra_vars = [
+  "-e @./config/worker_vars.yml"
+]
+
+kube_worker_count = 2
+
+
+
+
+
+
+haproxy_playbook_path        = "/path/to/repo/ansible/site.yml"
+haproxy_roles_path           = "/path/to/repo/ansible/roles"
+haproxy_ssh_private_key_path = "/home/youruser/.ssh/jumphost-homelab"
+haproxy_ssh_public_keys      = ["/home/youruser/.ssh/jumphost-homelab.pub"]
+
+
+haproxy_ci_password        = "changeme"
+haproxy_cpu_cores          = 2
+haproxy_disk_size          = 40
+haproxy_tags               = ["haproxy", "prod"]
+haproxy_target_node        = "proxmox-nucbox"
+haproxy_template_source_id = 8007
+haproxy_vm_name            = "haproxy"
+haproxy_vm_memory          = 2096
+
+
+haproxy_gateway_ip  = "192.168.4.1"
+haproxy_dns_domain  = "homelab"
+haproxy_dns_servers = ["192.168.6.231"]
+
+haproxy_network_configs = [
+  {
+    bridge       = "vmbr1" # 10Gb - Inter-VM
+    mac_address  = null
+    ipv4_address = "dhcp" #
+    ipv4_cidr    = "dhcp"
+    gateway      = "192.168.4.1"
+    model        = "virtio"
+  }
+]
+
+haproxy_extra_vars = [
+  "-e @./config/haproxy_vars.yml"
+]
+
+
+
+proxmox_api_url   = "https://proxmox-nucbox.management:8006/api2/json"
+proxmox_api_token = "changeme"

@@ -1,0 +1,167 @@
+# ============================================================
+# Programming Tools
+# rust, python, uv, go
+# ============================================================
+
+- name: Install Python
+  ansible.builtin.package:
+    name:
+      - python3
+      - python3-devel
+      - python3-pip
+      - python3-packaging
+    state: present
+  become: true
+
+- name: Install uv system-wide
+  block:
+    - name: Create uv extraction directory
+      ansible.builtin.file:
+        path: /tmp/uv_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download uv binary
+      ansible.builtin.get_url:
+        url: "https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-musl.tar.gz"
+        dest: /tmp/uv.tar.gz
+        mode: '0644'
+
+    - name: Extract uv
+      ansible.builtin.unarchive:
+        src: /tmp/uv.tar.gz
+        dest: /tmp/uv_extract/
+        remote_src: true
+
+    - name: Install uv binary
+      ansible.builtin.copy:
+        src: /tmp/uv_extract/uv-x86_64-unknown-linux-musl/uv
+        dest: /usr/local/bin/uv
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Install uvx binary
+      ansible.builtin.copy:
+        src: /tmp/uv_extract/uv-x86_64-unknown-linux-musl/uvx
+        dest: /usr/local/bin/uvx
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up uv temp files
+      ansible.builtin.file:
+        path: "{{ uv_item }}"
+        state: absent
+      loop:
+        - /tmp/uv.tar.gz
+        - /tmp/uv_extract
+      loop_control:
+        loop_var: uv_item
+
+- name: Install Rust system-wide
+  block:
+    - name: Create Rust installation directories
+      ansible.builtin.file:
+        path: "{{ rust_dir_item }}"
+        state: directory
+        mode: '0755'
+        owner: root
+        group: root
+      loop:
+        - /usr/local/rustup
+        - /usr/local/cargo
+      become: true
+      loop_control:
+        loop_var: rust_dir_item
+
+    - name: Install Rust to system path
+      ansible.builtin.shell:
+        cmd: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+        creates: /usr/local/cargo/bin/rustc
+      environment:
+        RUSTUP_HOME: /usr/local/rustup
+        CARGO_HOME: /usr/local/cargo
+      become: true
+
+    - name: Symlink rust binaries to /usr/local/bin
+      ansible.builtin.file:
+        src: "/usr/local/cargo/bin/{{ rust_bin }}"
+        dest: "/usr/local/bin/{{ rust_bin }}"
+        state: link
+      loop:
+        - rustc
+        - cargo
+        - rustup
+      become: true
+      loop_control:
+        loop_var: rust_bin
+
+    - name: Add Rust env to system profile
+      ansible.builtin.copy:
+        dest: /etc/profile.d/rust.sh
+        content: |
+          export RUSTUP_HOME=/usr/local/rustup
+          export CARGO_HOME=/usr/local/cargo
+          export PATH="/usr/local/cargo/bin:$PATH"
+        mode: '0644'
+        owner: root
+        group: root
+      become: true
+
+- name: Install Go system-wide
+  block:
+    - name: Get latest Go version
+      ansible.builtin.uri:
+        url: https://go.dev/dl/?mode=json
+        return_content: true
+      register: go_releases
+
+    - name: Download Go tarball
+      ansible.builtin.get_url:
+        url: "https://go.dev/dl/{{ go_releases.json[0].version }}.linux-amd64.tar.gz"
+        dest: /tmp/go.tar.gz
+        mode: '0644'
+
+    - name: Remove existing Go installation
+      ansible.builtin.file:
+        path: /usr/local/go
+        state: absent
+      become: true
+
+    - name: Extract Go to /usr/local
+      ansible.builtin.unarchive:
+        src: /tmp/go.tar.gz
+        dest: /usr/local/
+        remote_src: true
+      become: true
+
+    - name: Add Go to system profile
+      ansible.builtin.copy:
+        dest: /etc/profile.d/go.sh
+        content: |
+          export PATH="/usr/local/go/bin:$PATH"
+          export GOPATH="/usr/local/gopath"
+          export PATH="$GOPATH/bin:$PATH"
+        mode: '0644'
+        owner: root
+        group: root
+      become: true
+
+    - name: Create system GOPATH directory
+      ansible.builtin.file:
+        path: /usr/local/gopath
+        state: directory
+        mode: '0755'
+        owner: root
+        group: root
+      become: true
+
+    - name: Clean up Go temp files
+      ansible.builtin.file:
+        path: /tmp/go.tar.gz
+        state: absent

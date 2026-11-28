@@ -1,0 +1,48 @@
+openbao_ansible_playbook_path = "/path/to/repo/ansible/site.yml"
+openbao_ansible_roles_path    = "/path/to/repo/ansible/roles"
+openbao_ssh_private_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+openbao_ssh_public_keys_path  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+proxmox_api_url                    = "https://proxmox-nucbox.management:8006/api2/json"
+proxmox_api_token                  = "changeme"
+
+openbao_cpu_cores   = 2
+openbao_disk_size   = 40
+openbao_tags        = ["openbao", "prod"]
+openbao_target_node = "proxmox-nucbox"
+openbao_vm_id       = 8005
+openbao_vm_name     = "openbao-core"
+openbao_vm_memory   = 8096
+
+
+openbao_gateway_ip  = "192.168.6.1"
+openbao_dns_domain  = "homelab"
+openbao_dns_servers = ["192.168.6.231"]
+
+openbao_ansible_extra_vars = [
+  "-e @./config/vars.yml"
+]
+
+openbao_network_configs =  [
+    {
+      bridge       = "vmbr0"             # management - port
+      mac_address  = "C2:63:10:23:3C:16" # Usually unique per NIC
+      ipv4_address = "192.168.6.238"
+      gateway      = null
+      ipv4_cidr    = "192.168.6.238/24"
+      model        = "virtio"
+
+    },
+    {
+      bridge       = "vmbr1"             # 10Gb - Inter-VM
+      mac_address  = "B6:04:05:EE:C1:FF" # Usually unique per NIC
+      ipv4_address = "192.168.4.239"
+      gateway      = null
+      ipv4_cidr    = "192.168.4.239/24"
+      model        = "virtio"
+
+    }
+  ]
+
+openbao_ci_user     = "ops"
+openbao_ci_password = "changeme"
+openbao_full_clone  = false

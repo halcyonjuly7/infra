@@ -1,0 +1,12 @@
+# ansible/inventory/proxmox.yml
+plugin: community.general.proxmox
+url: https://<PROXMOX_IP>:8006
+user: ansible@pve
+token_id: "ansible-token"
+token_secret: "your-token-secret"
+validate_certs: false
+
+# This is the "Magic": Group VMs by their Proxmox tags
+keyed_groups:
+  - prefix: tag
+    key: proxmox_tags

@@ -1,0 +1,3 @@
+target_roles: [
+  "database/postgres/setup"
+]

@@ -1,0 +1,19 @@
+- name: Login to ArgoCD
+  ansible.builtin.command: >
+    argocd login {{ argocd_address }}
+    --username {{ argocd_user }}
+    --password {{ argocd_password }}
+    --insecure
+    --plaintext
+
+
+- name: Add Forgejo repo to ArgoCD
+  ansible.builtin.command: >
+    argocd repo add {{ forgejo_url }}
+    --username {{ forgejo_user }}
+    --password {{ forgejo_token }}
+    --insecure-skip-server-verification
+    --server {{ argocd_address }}
+    --plaintext
+  environment:
+    PATH: "/usr/local/bin:{{ ansible_env.PATH }}"

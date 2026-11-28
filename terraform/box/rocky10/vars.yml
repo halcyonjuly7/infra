@@ -1,0 +1,13 @@
+target_roles:
+  - jumphost/rocky10/deploy
+  - common/rocky/users
+
+
+users: [
+  {
+    name: "halcyonjuly7",
+    ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIADQLbJfc7+YJei6OcpX6bCybHRaURGXyuciFY+/1spW halcyonjuly7@pop-os",
+    groups: [ "admin" ],
+    sudo: true
+  }
+]

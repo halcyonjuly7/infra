@@ -1,0 +1,154 @@
+# ============================================================
+# Development Tools
+# git, lazygit, neovim, direnv, httpie, pre-commit, jq, yq
+# ============================================================
+
+- name: Install development tools via package manager
+  ansible.builtin.package:
+    name:
+      - git
+      - jq
+      - make
+      - cmake
+      - gcc
+      - gcc-c++
+      - openssl-devel
+      - curl
+      - ca-certificates
+      - vim
+    state: present
+  become: true
+
+- name: Install pre-commit and httpie via pip
+  ansible.builtin.pip:
+    name:
+      - pre-commit
+      - httpie
+    state: present
+  become: true
+
+- name: Install yq
+  ansible.builtin.get_url:
+    url: "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64"
+    dest: /usr/local/bin/yq
+    mode: '0755'
+  become: true
+
+- name: Install lazygit
+  block:
+    - name: Get latest lazygit version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/jesseduffield/lazygit/releases/latest
+        return_content: true
+      register: lazygit_release
+
+    - name: Create lazygit extraction directory
+      ansible.builtin.file:
+        path: /tmp/lazygit_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download lazygit
+      ansible.builtin.get_url:
+        url: "https://github.com/jesseduffield/lazygit/releases/download/{{ lazygit_release.json.tag_name }}/lazygit_{{ lazygit_release.json.tag_name | regex_replace('^v', '') }}_Linux_x86_64.tar.gz"
+        dest: /tmp/lazygit.tar.gz
+        mode: '0644'
+
+    - name: Extract lazygit
+      ansible.builtin.unarchive:
+        src: /tmp/lazygit.tar.gz
+        dest: /tmp/lazygit_extract/
+        remote_src: true
+
+    - name: Install lazygit binary
+      ansible.builtin.copy:
+        src: /tmp/lazygit_extract/lazygit
+        dest: /usr/local/bin/lazygit
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up lazygit temp files
+      ansible.builtin.file:
+        path: "{{ lazygit_item }}"
+        state: absent
+      loop:
+        - /tmp/lazygit.tar.gz
+        - /tmp/lazygit_extract
+      loop_control:
+        loop_var: lazygit_item
+
+- name: Install neovim
+  block:
+    - name: Get latest neovim version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/neovim/neovim/releases/latest
+        return_content: true
+      register: nvim_release
+
+    - name: Create neovim extraction directory
+      ansible.builtin.file:
+        path: /tmp/nvim_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download neovim
+      ansible.builtin.get_url:
+        url: "https://github.com/neovim/neovim/releases/download/{{ nvim_release.json.tag_name }}/nvim-linux-x86_64.tar.gz"
+        dest: /tmp/nvim.tar.gz
+        mode: '0644'
+
+    - name: Extract neovim
+      ansible.builtin.unarchive:
+        src: /tmp/nvim.tar.gz
+        dest: /tmp/nvim_extract/
+        remote_src: true
+
+    - name: Install neovim to /usr/local
+      ansible.builtin.shell:
+        cmd: cp -r /tmp/nvim_extract/nvim-linux-x86_64/* /usr/local/
+      become: true
+
+    - name: Clean up neovim temp files
+      ansible.builtin.file:
+        path: "{{ nvim_item }}"
+        state: absent
+      loop:
+        - /tmp/nvim.tar.gz
+        - /tmp/nvim_extract
+      loop_control:
+        loop_var: nvim_item
+
+
+- name: Install direnv
+  block:
+    - name: Get latest direnv version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/direnv/direnv/releases/latest
+        return_content: true
+      register: direnv_release
+
+    - name: Download direnv
+      ansible.builtin.get_url:
+        url: "https://github.com/direnv/direnv/releases/download/{{ direnv_release.json.tag_name }}/direnv.linux-amd64"
+        dest: /usr/local/bin/direnv
+        mode: '0755'
+      become: true
+
+    - name: Add direnv hook to system-wide zshrc template
+      ansible.builtin.blockinfile:
+        path: /etc/skel/.zshrc
+        marker: "# {mark} direnv config"
+        block: |
+          eval "$(direnv hook zsh)"
+      become: true
+
+    - name: Add direnv hook to root zshrc
+      ansible.builtin.blockinfile:
+        path: /root/.zshrc
+        marker: "# {mark} direnv config"
+        block: |
+          eval "$(direnv hook zsh)"
+      become: true

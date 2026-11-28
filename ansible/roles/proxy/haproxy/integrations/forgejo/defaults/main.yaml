@@ -1,0 +1,5 @@
+pki_certs:
+  - role_name: forgejo-management     # index 0
+    common_name: forgejo.management
+    dest: /etc/haproxy/certs/forgejo.pem
+    owner: haproxy

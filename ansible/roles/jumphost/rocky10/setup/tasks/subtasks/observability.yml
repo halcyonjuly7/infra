@@ -1,0 +1,90 @@
+# ============================================================
+# Observability Tools
+# logcli, promtool
+# ============================================================
+
+- name: Install logcli
+  block:
+    - name: Get latest Loki version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/grafana/loki/releases/latest
+        return_content: true
+      register: loki_release
+
+    - name: Install unzip
+      ansible.builtin.package:
+        name: unzip
+        state: present
+      become: true
+
+    - name: Download logcli
+      ansible.builtin.get_url:
+        url: "https://github.com/grafana/loki/releases/download/{{ loki_release.json.tag_name }}/logcli-linux-amd64.zip"
+        dest: /tmp/logcli.zip
+        mode: '0644'
+
+    - name: Extract logcli
+      ansible.builtin.unarchive:
+        src: /tmp/logcli.zip
+        dest: /tmp/
+        remote_src: true
+
+    - name: Install logcli binary
+      ansible.builtin.copy:
+        src: /tmp/logcli-linux-amd64
+        dest: /usr/local/bin/logcli
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up logcli temp files
+      ansible.builtin.file:
+        path: "{{ logcli_item }}"
+        state: absent
+      loop:
+        - /tmp/logcli.zip
+        - /tmp/logcli-linux-amd64
+      loop_control:
+        loop_var: logcli_item
+
+- name: Install promtool
+  block:
+    - name: Get latest Prometheus version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/prometheus/prometheus/releases/latest
+        return_content: true
+      register: prometheus_release
+
+    - name: Download Prometheus tarball
+      ansible.builtin.get_url:
+        url: "https://github.com/prometheus/prometheus/releases/download/{{ prometheus_release.json.tag_name }}/prometheus-{{ prometheus_release.json.tag_name | regex_replace('^v', '') }}.linux-amd64.tar.gz"
+        dest: /tmp/prometheus.tar.gz
+        mode: '0644'
+
+    - name: Extract Prometheus tarball
+      ansible.builtin.unarchive:
+        src: /tmp/prometheus.tar.gz
+        dest: /tmp/
+        remote_src: true
+
+    - name: Install promtool binary
+      ansible.builtin.copy:
+        src: "/tmp/prometheus-{{ prometheus_release.json.tag_name | regex_replace('^v', '') }}.linux-amd64/promtool"
+        dest: /usr/local/bin/promtool
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up prometheus temp files
+      ansible.builtin.file:
+        path: "{{ prometheus_item }}"
+        state: absent
+      loop:
+        - /tmp/prometheus.tar.gz
+        - "/tmp/prometheus-{{ prometheus_release.json.tag_name | regex_replace('^v', '') }}.linux-amd64"
+      loop_control:
+        loop_var: prometheus_item

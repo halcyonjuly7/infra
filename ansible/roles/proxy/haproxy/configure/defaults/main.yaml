@@ -1,0 +1,17 @@
+---
+# roles/infrastructure/haproxy/defaults/main.yml
+
+haproxy_k8s_frontend_port: 6443
+haproxy_k8s_backend_port: 6443
+haproxy_stats_port: 8404
+haproxy_stats_user: ops
+
+# List of k8s master nodes
+# Add more masters here as you scale
+haproxy_k8s_masters:
+  - name: kube-master-1
+    ip: "192.168.4.208"   # replace with your master IP or use a variable
+  # - name: kube-master-2
+  #   ip: "192.168.4.209"
+  # - name: kube-master-3
+  #   ip: "192.168.4.210"

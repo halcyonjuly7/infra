@@ -1,0 +1,3 @@
+openbao_address: "http://openbao.homelab:8200"
+forgejo_url: "http://forgejo.homelab:3000"
+forgejo_api_token: "forgejo_api_token"

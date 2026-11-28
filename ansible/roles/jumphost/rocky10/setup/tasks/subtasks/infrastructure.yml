@@ -1,0 +1,48 @@
+# ============================================================
+# Infrastructure Tools
+# opentofu, ansible, packer
+# ============================================================
+
+- name: Install OpenTofu
+  block:
+    - name: Add OpenTofu repo
+      ansible.builtin.yum_repository:
+        name: opentofu
+        description: OpenTofu
+        baseurl: "https://packages.opentofu.org/opentofu/tofu/rpm_any/rpm_any/$basearch"
+        gpgkey:
+          - "https://get.opentofu.org/opentofu.gpg"
+          - "https://packages.opentofu.org/opentofu/tofu/gpgkey"
+        gpgcheck: false
+        repo_gpgcheck: true
+        enabled: true
+
+    - name: Install tofu package
+      ansible.builtin.package:
+        name: tofu
+        state: present
+      become: true
+
+- name: Install Ansible via pip
+  ansible.builtin.pip:
+    name: ansible
+    state: present
+  become: true
+
+
+- name: Install Packer
+  block:
+    - name: Add HashiCorp repo
+      ansible.builtin.yum_repository:
+        name: hashicorp
+        description: HashiCorp Stable
+        baseurl: "https://rpm.releases.hashicorp.com/RHEL/$releasever/$basearch/stable"
+        gpgkey: "https://rpm.releases.hashicorp.com/gpg"
+        gpgcheck: true
+        enabled: true
+
+    - name: Install packer package
+      ansible.builtin.package:
+        name: packer
+        state: present
+      become: true

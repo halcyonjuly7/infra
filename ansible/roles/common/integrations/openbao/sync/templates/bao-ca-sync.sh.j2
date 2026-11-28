@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BAO_ADDR="{{ bao_addr }}"
+PKI_MOUNT="{{ bao_pki_mount }}"
+DEST_DIR="/etc/pki/ca-trust/source/anchors"
+DEST="${DEST_DIR}/internal-ca.crt"
+TMP="$(mktemp)"
+
+if [ ! -d "${DEST_DIR}" ]; then
+  echo "ERROR: ${DEST_DIR} does not exist — is ca-certificates installed?" >&2
+  exit 1
+fi
+
+curl -sf "${BAO_ADDR}/v1/${PKI_MOUNT}/ca/pem" -o "${TMP}"
+
+if [ ! -s "${TMP}" ]; then
+  echo "ERROR: fetched CA cert is empty, aborting" >&2
+  rm -f "${TMP}"
+  exit 1
+fi
+
+if ! cmp -s "${TMP}" "${DEST}" 2>/dev/null; then
+  mv "${TMP}" "${DEST}"
+  chmod 0644 "${DEST}"
+  update-ca-trust extract
+  echo "CA cert updated at ${DEST}"
+else
+  rm -f "${TMP}"
+  echo "CA cert unchanged, no action taken"
+fi

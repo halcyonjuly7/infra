@@ -1,0 +1,13 @@
+storage "raft" {
+  path    = "{{ openbao_storage_path }}"
+  node_id = "{{ ansible_hostname }}"
+}
+
+listener "tcp" {
+  address     = "{{ openbao_listen_address }}"
+  tls_disable = "{{ openbao_tls_disable }}" # Use 0 + certs for production-grade security
+}
+
+api_addr = "http://{{ ansible_default_ipv4.address }}:8200"
+cluster_addr = "https://{{ ansible_default_ipv4.address }}:8201"
+ui = "{{ openbao_ui_enabled | lower }}"

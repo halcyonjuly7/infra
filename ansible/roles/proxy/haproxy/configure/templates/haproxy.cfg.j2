@@ -1,0 +1,45 @@
+# roles/infrastructure/haproxy/templates/haproxy.cfg.j2
+
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    maxconn 4096
+    daemon
+
+defaults
+    log     global
+    mode    tcp
+    option  tcplog
+    option  dontlognull
+    timeout connect 5s
+    timeout client  50s
+    timeout server  50s
+
+#---------------------------------------------------------------------
+# Kubernetes API Server frontend
+#---------------------------------------------------------------------
+frontend k8s_api
+    bind *:{{ haproxy_k8s_frontend_port }}
+    default_backend k8s_masters
+
+#---------------------------------------------------------------------
+# Kubernetes master nodes backend
+#---------------------------------------------------------------------
+backend k8s_masters
+    balance roundrobin
+    option tcp-check
+{% for master in haproxy_k8s_masters %}
+    server {{ master.name }} {{ master.ip }}:{{ haproxy_k8s_backend_port }} check fall 3 rise 2
+{% endfor %}
+
+#---------------------------------------------------------------------
+# Stats page
+#---------------------------------------------------------------------
+frontend stats
+    bind *:{{ haproxy_stats_port }}
+    mode http
+    stats enable
+    stats uri /stats
+    stats refresh 10s
+    stats auth {{ haproxy_stats_user }}:{{ haproxy_stats_password }}
+    stats admin if LOCALHOST

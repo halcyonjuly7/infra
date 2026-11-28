@@ -1,0 +1,57 @@
+- name: Create Forgejo CI Policy
+  ansible.builtin.uri:
+    url: "{{ openbao_address }}/v1/sys/policy/forgejo-ci-policy"
+    method: PUT
+    headers:
+      X-Bao-Token: "{{ root_token }}"
+    body_format: json
+    body:
+      policy: |
+        path "secret/data/production/*" { capabilities = ["read", "list"] }
+        path "auth/token/lookup-self" { capabilities = ["read"] }
+  no_log: true
+
+- name: Enable AppRole Auth Method
+  ansible.builtin.uri:
+    url: "{{ openbao_address }}/v1/sys/auth/approle"
+    method: POST
+    headers:
+      X-Bao-Token: "{{ root_token }}"
+    body_format: json
+    body:
+      type: "approle"
+    status_code: [200, 204, 400] # 400 if already enabled
+
+- name: Configure AppRole for Forgejo
+  ansible.builtin.uri:
+    url: "{{ openbao_address }}/v1/auth/approle/role/forgejo-runner"
+    method: POST
+    headers:
+      X-Bao-Token: "{{ root_token }}"
+    body_format: json
+    body:
+      token_policies: ["forgejo-ci-policy"]
+      token_ttl: "1h"
+  no_log: true
+
+# --- PHASE 4: CI/CD INTEGRATION ---
+
+- name: Get Role ID
+  ansible.builtin.uri:
+    url: "{{ openbao_address }}/v1/auth/approle/role/forgejo-runner/role-id"
+    method: GET
+    headers:
+      X-Bao-Token: "{{ root_token }}"
+  register: role_id_resp
+
+- name: Push AppRole RoleID to Forgejo
+  ansible.builtin.uri:
+    url: "{{ forgejo_url }}/api/v1/orgs/{{ forgejo_org_name }}/actions/secrets/BAO_ROLE_ID"
+    method: PUT
+    headers:
+      Authorization: "token {{ forgejo_api_token }}"
+    body_format: json
+    body:
+      data: "{{ role_id_resp.json.data.role_id }}"
+      visibility: "all"
+  delegate_to: localhost

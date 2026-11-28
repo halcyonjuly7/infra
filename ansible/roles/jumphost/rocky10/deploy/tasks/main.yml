@@ -1,0 +1,13 @@
+- name: Set zsh as default shell for current user
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: /bin/zsh
+  become: true
+
+- name: Copy private key
+  ansible.builtin.copy:
+    src: "{{ lookup('env', 'HOME') }}/.ssh/jumphost-homelab"
+    dest: "/home/{{ ansible_user }}/.ssh/jumphost-homelab"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: 0600

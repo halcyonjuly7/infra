@@ -1,0 +1,17 @@
+services:
+  nexus:
+    image: sonatype/{{ nexus_image }}
+    container_name: nexus
+    restart: always
+    ports: {{ ports }}
+    volumes:
+      - {{ nexus_data_dir }}:/nexus-data
+    environment:
+      # Memory tuning: Xms/Xmx should be equal to prevent heap resizing
+      - INSTALL4J_ADD_VM_PARAMS=-Xms{{ xms_value }} -Xmx{{ xmx_value }} -XX:MaxDirectMemorySize={{ max_direct_memory }}
+    deploy:
+      resources:
+        limits:
+          memory: {{ memory_limit }} # Hard limit to prevent OOM on the host
+        reservations:
+          memory: {{ memory_reserve }}

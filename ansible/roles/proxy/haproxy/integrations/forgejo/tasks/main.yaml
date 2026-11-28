@@ -1,0 +1,11 @@
+- name: Issue and deploy Forgejo TLS cert from OpenBao
+  ansible.builtin.include_role:
+    name: pki-issue-certs
+  vars:
+    pki_certs:
+      - role_name: forgejo-management
+        common_name: forgejo.management
+        ttl: "8760h"
+        dest: "{{ forgejo_cert_path }}"
+        owner: root
+        group: root

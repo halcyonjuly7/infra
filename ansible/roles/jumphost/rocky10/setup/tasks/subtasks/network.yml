@@ -1,0 +1,20 @@
+# ============================================================
+# Network & Security Tools
+# nmap, ss, tcpdump, openssl, sshuttle
+# ============================================================
+
+- name: Install network tools via package manager
+  ansible.builtin.package:
+    name:
+      - nmap
+      - iproute
+      - tcpdump
+      - openssl
+    state: present
+  become: true
+
+- name: Install sshuttle
+  ansible.builtin.pip:
+    name: sshuttle
+    state: present
+  become: true

@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  - name: VictoriaMetrics
+    type: prometheus
+    uid: "{{ victoria_metrics_datasource_uid | default('victoria-metrics-uid') }}"
+    url: "http://{{ victoria_metrics_server | default('localhost') }}:8481/select/0/prometheus"
+    access: proxy
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      prometheusType: Prometheus

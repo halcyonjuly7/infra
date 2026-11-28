@@ -1,0 +1,10 @@
+target_roles:
+  - common/rocky/users
+  - orchestrators/kubernetes/k8s_master/cluster
+pod_network_cidr: 10.244.0.0/16
+
+users:
+  - name: ops
+    ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE9htbStXr7y314ffNO1CIl6QVpnkgayhuDEujNMvgD0 jumphost"
+    groups: [ "ops" ]
+    sudo: true

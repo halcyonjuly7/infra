@@ -1,0 +1,21 @@
+- name: Provision Jumphost with All Tasks
+  include_tasks: "{{ task_file }}"
+  loop:
+    - subtasks/build.yml
+    - subtasks/shell.yml
+    - subtasks/programming.yml
+    - subtasks/development.yml
+    - subtasks/filesystem.yml
+    - subtasks/network.yml
+    - subtasks/infrastructure.yml
+    - subtasks/kubernetes.yml
+    - subtasks/observability.yml
+    - subtasks/secrets.yml
+  loop_control:
+    loop_var: task_file
+
+- name: Set zsh as default shell for current user
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: /bin/zsh
+  become: true

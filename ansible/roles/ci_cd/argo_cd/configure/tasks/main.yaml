@@ -1,0 +1,67 @@
+- name: Download Argo CD CLI
+  ansible.builtin.get_url:
+    url: "https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64"
+    dest: /usr/local/bin/argocd
+    mode: '0755'
+  become: true
+
+- name: Verify Argo CD CLI installation
+  ansible.builtin.command: /usr/local/bin/argocd version --client
+  register: argocd_cli_check
+  changed_when: false
+
+- name: Add ArgoCD Helm Repo
+  kubernetes.core.helm_repository:
+    name: argo
+    repo_url: "https://argoproj.github.io/argo-helm"
+    binary_path: /usr/local/bin/helm
+
+- name: Install ArgoCD using Helm with Custom Values
+  kubernetes.core.helm:
+    name: argocd
+    chart_ref: argo/argo-cd
+    release_namespace: "{{ argocd_namespace }}"
+    chart_version: "{{ argocd_helm_chart_version }}"
+    kubeconfig: /etc/kubernetes/admin.conf
+    create_namespace: true
+    wait: true
+    binary_path: /usr/local/bin/helm
+    values:
+      server:
+        extraArgs:
+          - --insecure
+        service:
+          type: NodePort
+          nodePortHttp: 32080
+      configs:
+        cm:
+          kustomize.buildOptions: "--enable-helm"
+
+- name: Restart ArgoCD Server to pick up new credentials
+  kubernetes.core.k8s:
+    state: patched
+    kind: Deployment
+    name: argocd-server
+    namespace: "{{ argocd_namespace }}"
+    kubeconfig: /etc/kubernetes/admin.conf
+    definition:
+      spec:
+        template:
+          metadata:
+            annotations:
+              force-reload: "{{ ansible_facts['date_time']['iso8601'] }}"
+  environment:
+    PATH: "/usr/local/bin:{{ ansible_env.PATH }}"
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+- name: Retrieve ArgoCD initial admin password
+  ansible.builtin.shell: |
+    kubectl -n {{ argocd_namespace }} get secret argocd-initial-admin-secret --kubeconfig /etc/kubernetes/admin.conf -o jsonpath="{.data.password}" | base64 -d
+  register: argocd_initial_password
+  changed_when: false
+  environment:
+    PATH: "/usr/local/bin:{{ ansible_env.PATH }}"
+
+- name: Display ArgoCD Admin Password
+  ansible.builtin.debug:
+    msg: "The initial admin password is: {{ argocd_initial_password.stdout }}"

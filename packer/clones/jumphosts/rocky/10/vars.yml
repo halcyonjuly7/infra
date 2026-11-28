@@ -1,0 +1,2 @@
+target_roles: [ "jumphost/rocky10/setup" ]
+

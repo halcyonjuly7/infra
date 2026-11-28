@@ -1,0 +1,40 @@
+services:
+  server:
+    image: "codeberg.org/forgejo/{{ forgejo_version }}"
+    container_name: "{{ forgejo_container_name }}"
+    restart: always
+    env_file: .env
+    networks:
+      - forgejo_network
+    volumes:
+      - {{ forgejo_data_dir }}:/data
+      - {{ forgejo_install_dir }}/certs:/data/certs
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "{{ forgejo_port }}:3000"
+      - "{{ forgejo_ssh_port }}:22"
+
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: "postgres:{{ postgres_version }}-alpine"
+    restart: always
+    env_file: .env
+    networks:
+      - forgejo_network
+    environment:
+      - PGDATA=/var/lib/postgresql/data/pgdata # Forces it into a subfolder
+    volumes:
+      - {{ forgejo_db_dir }}:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U {{ db_user }} -d {{ db_name }}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+networks:
+  forgejo_network:
+    driver: bridge

@@ -1,0 +1,64 @@
+---
+# roles/infrastructure/haproxy/tasks/main.yml
+# Run this on your HAProxy host (Proxmox node or dedicated VM)
+
+- name: Install HAProxy
+  ansible.builtin.package:
+    name: haproxy
+    state: present
+
+- name: Ensure HAProxy is enabled
+  ansible.builtin.systemd:
+    name: haproxy
+    enabled: yes
+
+- name: Backup original HAProxy config
+  ansible.builtin.copy:
+    src: /etc/haproxy/haproxy.cfg
+    dest: /etc/haproxy/haproxy.cfg.bak
+    remote_src: true
+    force: false
+
+- name: Create HAProxy systemd override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/haproxy.service.d
+    state: directory
+    mode: '0755'
+
+- name: Override HAProxy systemd unit to skip conf.d
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/haproxy.service.d/override.conf
+    content: |
+      [Service]
+      Environment="CONFIG=/etc/haproxy/haproxy.cfg" "PIDFILE=/run/haproxy.pid" "CFGDIR=/dev/null"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Allow HAProxy to connect to any port via SELinux boolean
+  ansible.posix.seboolean:
+    name: haproxy_connect_any
+    state: true
+    persistent: true
+
+- name: Label port 6443 for HAProxy via SELinux
+  ansible.builtin.command:
+    cmd: semanage port -a -t http_port_t -p tcp 6443
+  failed_when: false
+
+- name: Label port 8404 for HAProxy via SELinux
+  ansible.builtin.command:
+    cmd: semanage port -a -t http_port_t -p tcp 8404
+  failed_when: false
+
+- name: Allow HAProxy to bind to non-local IPs (if needed)
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: '1'
+    state: present
+    sysctl_set: yes
+    reload: yes

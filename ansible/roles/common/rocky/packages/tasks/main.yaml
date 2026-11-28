@@ -1,0 +1,11 @@
+- name: Install common required packages
+  ansible.builtin.package:
+    name:
+      - qemu-guest-agent
+      - ca-certificates
+      - curl
+      - gnupg
+      - python3
+      - firewalld
+      - wget
+    state: present

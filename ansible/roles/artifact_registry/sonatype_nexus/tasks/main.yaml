@@ -1,0 +1,70 @@
+- name: Ensure max_map_count
+  ansible.builtin.sysctl:
+    name: vm.max_map_count
+    value: '262144'
+    state: present
+
+- name: Create Nexus Dir
+  ansible.builtin.file:
+    path: "{{ nexus_path }}"
+    state: directory
+    owner: "{{ nexus_user_id }}"
+    group: "{{ nexus_group_id }}"
+    mode: '0755'
+
+- name: Copy Docker compose template
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
+    dest: "{{ nexus_path }}/docker-compose.yml"
+    mode: '0644'
+
+- name: Create Nexus Data Directory
+  ansible.builtin.file:
+    path: "{{ nexus_data_dir }}"
+    state: directory
+    owner: "{{ nexus_user_id }}"
+    group: "{{ nexus_group_id }}"
+    mode: '0755'
+
+
+- name: Deploy Nexus via Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ nexus_path }}"
+    state: present
+
+
+- name: Wait for Nexus web interface
+  ansible.builtin.uri:
+    url: "http://localhost:8081"
+    status_code: [ 200, 401 ]
+  register: result
+  until: result.status in [200, 401]
+  retries: 60
+  delay: 5
+
+
+- name: Check if initial admin password file exists
+  ansible.builtin.stat:
+    path: "{{ nexus_data_dir }}/admin.password"
+  register: nexus_password_file
+
+- name: Retrieve and display initial password
+  block:
+    - name: Read generated admin password
+      ansible.builtin.slurp:
+        src: "{{ nexus_data_dir }}/admin.password"
+      register: raw_password
+
+
+    - name: Display password
+      ansible.builtin.debug:
+        msg:
+          - "FIRST RUN DETECTED!"
+          - "Initial Admin password: {{ raw_password['content'] | b64decode }}"
+  when: nexus_password_file.stat.exists
+
+- name: Notify setup completion
+  ansible.builtin.debug:
+    msg: "Initial setup is already completed"
+  when: not nexus_password_file.stat.exists
+

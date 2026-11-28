@@ -1,0 +1,48 @@
+- name: Get runner registration token for each org
+  ansible.builtin.uri:
+    url: "{{ forgejo_url }}/api/v1/orgs/{{ forgejo_org.name }}/actions/runners/registration-token"
+    method: POST
+    user: "{{ forgejo_admin_user }}"
+    password: "{{ forgejo_admin_password }}"
+    force_basic_auth: true
+    status_code: 200
+  register: runner_tokens
+  loop: "{{ forgejo_orgs }}"
+  loop_control:
+    loop_var: forgejo_org
+
+- name: Create namespace per org runner
+  kubernetes.core.k8s:
+    kind: Namespace
+    name: "{{ forgejo_org.namespace }}"
+    state: present
+  loop: "{{ forgejo_orgs }}"
+  loop_control:
+    loop_var: forgejo_org
+
+- name: Create runner token secret per org
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: forgejo-runner-token
+        namespace: "{{ token.item.namespace }}"
+      type: Opaque
+      stringData:
+        token: "{{ token.json.token }}"
+  loop: "{{ runner_tokens.results }}"
+  loop_control:
+    loop_var: token
+
+- name: Deploy runner StatefulSet per org
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'forgejo-runner-statefulset.yaml.j2') }}"
+  loop: "{{ forgejo_orgs }}"
+  loop_control:
+    loop_var: forgejo_org
+  vars:
+    org: "{{ forgejo_org }}"
+    kubeconfig_path: "{{ kubeconfig_path }}"

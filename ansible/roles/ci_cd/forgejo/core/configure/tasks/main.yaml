@@ -1,0 +1,121 @@
+- name: Create forgejo directory
+  ansible.builtin.file:
+    path: "{{ forgejo_install_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create Forgejo certs directory
+  ansible.builtin.file:
+    path: "{{ forgejo_install_dir }}/certs"
+    state: directory
+    mode: "0755"
+
+- name: Copy Forgejo TLS certificate
+  ansible.builtin.copy:
+    src: "{{ role_path }}/certs/forgejo.crt"
+    dest: "{{ forgejo_install_dir }}/certs/forgejo.crt"
+    mode: "0644"
+
+- name: Copy Forgejo TLS key
+  ansible.builtin.copy:
+    src: "{{ role_path }}/certs/forgejo.key"
+    dest: "{{ forgejo_install_dir }}/certs/forgejo.key"
+    mode: "0600"
+  no_log: true
+
+- name: Deploy Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
+    dest: "{{ forgejo_install_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Deploy environment file
+  ansible.builtin.template:
+    src: forgejo.env.j2
+    dest: "{{ forgejo_install_dir }}/.env"
+    mode: "0644"
+
+- name: Start Forgejo using docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ forgejo_install_dir }}"
+    state: present
+
+- name: Wait for Forgejo to be ready
+  ansible.builtin.uri:
+    url: "{{ forgejo_host }}/api/healthz"
+    method: GET
+    status_code: 200
+  register: forgejo_health
+  until: forgejo_health.status == 200
+  retries: 20
+  delay: 5
+
+- name: Set Forgejo protocol to HTTPS in app.ini
+  ansible.builtin.lineinfile:
+    path: "{{ forgejo_install_dir }}/data/gitea/conf/app.ini"
+    regexp: '^PROTOCOL ='
+    line: 'PROTOCOL = https'
+    insertafter: '\[server\]'
+  notify: restart forgejo compose
+
+- name: Set Forgejo cert file path in app.ini
+  ansible.builtin.lineinfile:
+    path: "{{ forgejo_install_dir }}/data/gitea/conf/app.ini"
+    regexp: '^CERT_FILE ='
+    line: 'CERT_FILE = /data/certs/forgejo.crt'
+    insertafter: '^PROTOCOL ='
+  notify: restart forgejo compose
+
+- name: Set Forgejo key file path in app.ini
+  ansible.builtin.lineinfile:
+    path: "{{ forgejo_install_dir }}/data/gitea/conf/app.ini"
+    regexp: '^KEY_FILE ='
+    line: 'KEY_FILE = /data/certs/forgejo.key'
+    insertafter: '^CERT_FILE ='
+  notify: restart forgejo compose
+
+- name: Flush handlers to apply HTTPS config before continuing
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Forgejo migrations to complete
+  command: "docker exec --user git {{ forgejo_container_name }} forgejo admin user list"
+  register: migration_check
+  until: migration_check.rc == 0
+  retries: 10
+  delay: 5
+
+- name: Create admin user
+  community.docker.docker_container_exec:
+    container: forgejo
+    user: "{{ forgejo_admin_uid }}"
+    command: >
+      forgejo admin user create
+      --username "{{ forgejo_admin_username }}"
+      --password "{{ forgejo_admin_password }}"
+      --email "{{ forgejo_admin_email }}"
+      --admin
+  register: admin_res
+  failed_when:
+    - admin_res.rc | default(1) != 0
+    - "'user already exists' not in admin_res.stdout | default('')"
+    - "'user already exists' not in admin_res.stderr | default('')"
+  changed_when:
+    - admin_res.rc | default(1) == 0
+    - "'user already exists' not in admin_res.stdout | default('')"
+
+- name: Stop Forgejo using docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ forgejo_install_dir }}"
+    state: absent
+
+- name: Install Forgejo systemd service
+  template:
+    src: forgejo.service.yaml.j2
+    dest: /etc/systemd/system/forgejo.service
+    mode: '0644'
+
+- name: Enable Forgejo service
+  systemd:
+    name: forgejo
+    enabled: yes
+    daemon_reload: yes

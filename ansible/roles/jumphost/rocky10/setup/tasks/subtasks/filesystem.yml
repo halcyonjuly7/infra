@@ -1,0 +1,249 @@
+# ============================================================
+# File & System Tools
+# htop, btop, lsof, strace, rsync, tree, fd, ripgrep, bat, eza, fzf
+# System-wide installation for all future users
+# ============================================================
+
+- name: Install system tools via package manager
+  ansible.builtin.package:
+    name:
+      - htop
+      - btop
+      - lsof
+      - strace
+      - rsync
+      - tree
+    state: present
+  become: true
+
+- name: Install fd
+  block:
+    - name: Get latest fd version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/sharkdp/fd/releases/latest
+        return_content: true
+      register: fd_release
+
+    - name: Download fd
+      ansible.builtin.get_url:
+        url: "https://github.com/sharkdp/fd/releases/download/{{ fd_release.json.tag_name }}/fd-{{ fd_release.json.tag_name }}-x86_64-unknown-linux-musl.tar.gz"
+        dest: /tmp/fd.tar.gz
+        mode: '0644'
+
+    - name: Extract fd
+      ansible.builtin.unarchive:
+        src: /tmp/fd.tar.gz
+        dest: /tmp/
+        remote_src: true
+
+    - name: Install fd binary
+      ansible.builtin.copy:
+        src: "/tmp/fd-{{ fd_release.json.tag_name }}-x86_64-unknown-linux-musl/fd"
+        dest: /usr/local/bin/fd
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up fd temp files
+      ansible.builtin.file:
+        path: "{{ fd_item }}"
+        state: absent
+      loop:
+        - /tmp/fd.tar.gz
+        - "/tmp/fd-{{ fd_release.json.tag_name }}-x86_64-unknown-linux-musl"
+      loop_control:
+        loop_var: fd_item
+
+- name: Install ripgrep
+  block:
+    - name: Get latest ripgrep version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/BurntSushi/ripgrep/releases/latest
+        return_content: true
+      register: rg_release
+
+    - name: Download ripgrep
+      ansible.builtin.get_url:
+        url: "https://github.com/BurntSushi/ripgrep/releases/download/{{ rg_release.json.tag_name }}/ripgrep-{{ rg_release.json.tag_name }}-x86_64-unknown-linux-musl.tar.gz"
+        dest: /tmp/ripgrep.tar.gz
+        mode: '0644'
+
+    - name: Extract ripgrep
+      ansible.builtin.unarchive:
+        src: /tmp/ripgrep.tar.gz
+        dest: /tmp/
+        remote_src: true
+
+    - name: Install ripgrep binary
+      ansible.builtin.copy:
+        src: "/tmp/ripgrep-{{ rg_release.json.tag_name }}-x86_64-unknown-linux-musl/rg"
+        dest: /usr/local/bin/rg
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up ripgrep temp files
+      ansible.builtin.file:
+        path: "{{ rg_item }}"
+        state: absent
+      loop:
+        - /tmp/ripgrep.tar.gz
+        - "/tmp/ripgrep-{{ rg_release.json.tag_name }}-x86_64-unknown-linux-musl"
+      loop_control:
+        loop_var: rg_item
+
+- name: Install bat
+  block:
+    - name: Get latest bat version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/sharkdp/bat/releases/latest
+        return_content: true
+      register: bat_release
+
+    - name: Download bat
+      ansible.builtin.get_url:
+        url: "https://github.com/sharkdp/bat/releases/download/{{ bat_release.json.tag_name }}/bat-{{ bat_release.json.tag_name }}-x86_64-unknown-linux-musl.tar.gz"
+        dest: /tmp/bat.tar.gz
+        mode: '0644'
+
+    - name: Extract bat
+      ansible.builtin.unarchive:
+        src: /tmp/bat.tar.gz
+        dest: /tmp/
+        remote_src: true
+
+    - name: Install bat binary
+      ansible.builtin.copy:
+        src: "/tmp/bat-{{ bat_release.json.tag_name }}-x86_64-unknown-linux-musl/bat"
+        dest: /usr/local/bin/bat
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up bat temp files
+      ansible.builtin.file:
+        path: "{{ bat_item }}"
+        state: absent
+      loop:
+        - /tmp/bat.tar.gz
+        - "/tmp/bat-{{ bat_release.json.tag_name }}-x86_64-unknown-linux-musl"
+      loop_control:
+        loop_var: bat_item
+
+- name: Install eza
+  block:
+    - name: Get latest eza version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/eza-community/eza/releases/latest
+        return_content: true
+      register: eza_release
+
+    - name: Create eza extraction directory
+      ansible.builtin.file:
+        path: /tmp/eza_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download eza
+      ansible.builtin.get_url:
+        url: "https://github.com/eza-community/eza/releases/download/{{ eza_release.json.tag_name }}/eza_x86_64-unknown-linux-musl.tar.gz"
+        dest: /tmp/eza.tar.gz
+        mode: '0644'
+
+    - name: Extract eza
+      ansible.builtin.unarchive:
+        src: /tmp/eza.tar.gz
+        dest: /tmp/eza_extract/
+        remote_src: true
+
+    - name: Install eza binary
+      ansible.builtin.copy:
+        src: /tmp/eza_extract/eza
+        dest: /usr/local/bin/eza
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Clean up eza temp files
+      ansible.builtin.file:
+        path: "{{ eza_item }}"
+        state: absent
+      loop:
+        - /tmp/eza.tar.gz
+        - /tmp/eza_extract
+      loop_control:
+        loop_var: eza_item
+
+- name: Install fzf
+  block:
+    - name: Get latest fzf version
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/junegunn/fzf/releases/latest
+        return_content: true
+      register: fzf_release
+
+    - name: Create fzf extraction directory
+      ansible.builtin.file:
+        path: /tmp/fzf_extract
+        state: directory
+        mode: '0755'
+
+    - name: Download fzf
+      ansible.builtin.get_url:
+        url: "https://github.com/junegunn/fzf/releases/download/{{ fzf_release.json.tag_name }}/fzf-{{ fzf_release.json.tag_name | regex_replace('^v', '') }}-linux_amd64.tar.gz"
+        dest: /tmp/fzf.tar.gz
+        mode: '0644'
+
+    - name: Extract fzf
+      ansible.builtin.unarchive:
+        src: /tmp/fzf.tar.gz
+        dest: /tmp/fzf_extract
+        remote_src: true
+
+    - name: Install fzf binary
+      ansible.builtin.copy:
+        src: /tmp/fzf_extract/fzf
+        dest: /usr/local/bin/fzf
+        mode: '0755'
+        owner: root
+        group: root
+        remote_src: true
+      become: true
+
+    - name: Add fzf config to system-wide zshrc template
+      ansible.builtin.blockinfile:
+        path: /etc/skel/.zshrc
+        marker: "# {mark} fzf config"
+        block: |
+          export FZF_DEFAULT_COMMAND='fd --type f'
+          export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+          source <(fzf --zsh)
+      become: true
+
+    - name: Add fzf config to root zshrc
+      ansible.builtin.blockinfile:
+        path: /root/.zshrc
+        marker: "# {mark} fzf config"
+        block: |
+          export FZF_DEFAULT_COMMAND='fd --type f'
+          export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+          source <(fzf --zsh)
+      become: true
+
+    - name: Clean up fzf temp files
+      ansible.builtin.file:
+        path: "{{ fzf_item }}"
+        state: absent
+      loop:
+        - /tmp/fzf.tar.gz
+        - /tmp/fzf_extract
+      loop_control:
+        loop_var: fzf_item

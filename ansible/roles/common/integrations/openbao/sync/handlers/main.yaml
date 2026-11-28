@@ -1,0 +1,7 @@
+- name: reload systemd
+  systemd:
+    daemon_reload: true
+
+- name: run bao-ca-sync
+  command: /usr/local/bin/bao-ca-sync.sh
+  changed_when: true

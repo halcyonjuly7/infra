@@ -1,0 +1,4 @@
+sa_name: forgejo-deploy
+k8s_namespace: my-project
+kubeconfig_output_path: /tmp/forgejo-deploy-kubeconfig.yaml
+state: present

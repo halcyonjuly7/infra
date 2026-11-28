@@ -1,0 +1,40 @@
+postgres_playbook_path        = "/path/to/repo/ansible/site.yml"
+postgres_roles_path           = "/path/to/repo/ansible/roles"
+postgres_ssh_private_key_path  = "/home/youruser/.ssh/homelab_ed25519"
+postgres_ssh_public_keys  = ["/home/youruser/.ssh/homelab_ed25519.pub"]
+proxmox_api_url                    = "https://192.168.6.235:8006/api2/json"
+proxmox_api_token                  = "changeme"
+
+postgres_ci_user     = "ops"
+postgres_ci_password        = "changeme"
+postgres_cpu_cores          = 2
+postgres_disk_size          = 40
+postgres_tags               = ["postgres", "prod"]
+postgres_target_node        = "proxmox-nucbox"
+postgres_template_source_id = 8006
+postgres_vm_name            = "postgres"
+postgres_vm_memory          = 4096
+
+
+postgres_gateway_ip  = "192.168.4.1"
+postgres_dns_domain  = "homelab"
+postgres_dns_servers = ["192.168.6.231"]
+
+postgres_network_configs = [
+ {
+    bridge       = "vmbr1"             # 10Gb - Inter-VM
+    mac_address  = "4e:62:78:8e:55:28" # Usually unique per NIC
+    ipv4_address = "192.168.4.242"
+    ipv4_cidr    = "192.168.4.242/24"
+    gateway      = null
+    model        = "virtio"
+
+  }
+]
+
+postgres_extra_vars = [
+  "-e @./config/postgres_vars.yaml"
+]
+
+
+postgres_full_clone  = false

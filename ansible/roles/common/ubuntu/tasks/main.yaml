@@ -1,0 +1,14 @@
+- name: Install common required packages
+  ansible.builtin.package:
+    name:
+      - qemu-guest-agent
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gpg
+      - python3-debian
+      - ufw
+      - lsb-release
+      - software-properties-common
+      - wget
+    state: present

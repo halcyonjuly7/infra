@@ -1,0 +1,14 @@
+proxmox_clone_api_url   = "https://192.168.68.76:8006/api2/json"
+proxmox_clone_api_user  = "packer"
+proxmox_clone_api_token = "changeme"
+proxmox_clone_node      = "proxmox-nucbox"
+
+proxmox_clone_vm_name   = "victoria-metrics"
+proxmox_clone_vm_cores  = 2
+proxmox_clone_vm_memory = 4098
+proxmox_clone_disk_size = "50G"
+proxmox_clone_full      = false
+
+proxmox_clone_ssh_username         = "ops"
+proxmox_clone_ssh_private_key_file = "~/.ssh/homelab_ed25519"
+proxmox_clone_template_description = "victoria-metrics-template"

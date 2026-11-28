@@ -1,0 +1,14 @@
+- name: Generate Service Account
+  block:
+    - name: Include Service Account tasks
+      include_tasks: serviceaccount.yml
+
+    - name: Include Role Binding tasks
+      include_tasks: rolebinding.yml
+
+    - name: Include Token tasks
+      include_tasks: token.yml
+
+    - name: Include Kubeconfig tasks
+      include_tasks: kubeconfig.yml
+
